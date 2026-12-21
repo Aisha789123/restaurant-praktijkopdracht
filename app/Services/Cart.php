@@ -118,6 +118,14 @@ class Cart
     }
 
     /**
+     * Maak de hele winkelmand leeg (na het bestellen).
+     */
+    public static function clear(): void
+    {
+        session()->forget(self::KEY);
+    }
+
+    /**
      * Haal een gerecht helemaal uit de winkelmand.
      */
     public static function remove(int $dishId): void

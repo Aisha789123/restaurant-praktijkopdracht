@@ -123,13 +123,30 @@
                 </div>
             @endif
 
-            <!-- Bestellen komt in de volgende stap, daarom is de knop nog uitgeschakeld.
-                 Dan controleert de server met CheckedAddress::matches() dat het adres niet veranderd is. -->
-            <button id="bestellen" type="button" disabled
-                class="w-full rounded-full bg-green-700 text-white text-xl font-black uppercase px-8 py-4 disabled:opacity-40 disabled:cursor-not-allowed">
+            <!-- Melding als bestellen niet lukte, bijvoorbeeld omdat het totaal veranderd is -->
+            @foreach (['order', 'checkout_token', 'expected_total_cents'] as $field)
+                @error($field)
+                    <p class="rounded-xl border-4 border-red-700 bg-red-100 px-4 py-3 font-bold">{{ $message }}</p>
+                @enderror
+            @endforeach
+
+            {{--
+                De knop Bestellen hoort bij het adresformulier (form="adres-form"), maar gaat naar een
+                andere route (formaction). Zo stuurt hij de postcode, het huisnummer en de toevoeging mee
+                zoals ze nu in de velden staan. De server controleert met CheckedAddress::matches()
+                dat dit nog het gecontroleerde adres is.
+            --}}
+            <input type="hidden" form="adres-form" name="checkout_token" value="{{ $checkoutToken }}">
+            @if ($totalCents !== null)
+                <!-- Het totaal dat de klant ziet. De server rekent zelf en vergelijkt alleen. -->
+                <input type="hidden" form="adres-form" name="expected_total_cents" value="{{ $totalCents }}">
+            @endif
+
+            <button id="bestellen" type="submit" form="adres-form" formaction="{{ route('checkout.order') }}" @disabled($totalCents === null)
+                class="w-full rounded-full bg-green-700 text-white text-xl font-black uppercase px-8 py-4 hover:bg-green-600 disabled:opacity-40 disabled:hover:bg-green-700 disabled:cursor-not-allowed">
                 Bestellen
             </button>
-            <p class="text-sm font-semibold text-center">Bestellen kan binnenkort.</p>
+            <p class="font-bold text-center">Je betaalt bij de bezorger.</p>
         </div>
     </main>
 

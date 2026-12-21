@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CourierController;
 use App\Http\Controllers\Eigenaar\DishController;
 use App\Http\Controllers\Eigenaar\StaffController;
+use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +29,14 @@ Route::middleware(['auth', 'role:klant'])->prefix('afrekenen')->name('checkout.'
     // Max 30 keer per minuut adres zoeken, zodat niemand PDOK via ons kan bestoken
     Route::post('/adres', [CheckoutController::class, 'lookup'])->middleware('throttle:30,1')->name('lookup');
     Route::get('/adres', [CheckoutController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
+    // Knop Bestellen
+    Route::post('/bestellen', [OrderController::class, 'store'])->name('order');
+});
+
+// Mijn bestellingen: alleen voor een ingelogde klant, en alleen de eigen bestellingen
+Route::middleware(['auth', 'role:klant'])->prefix('bestellingen')->name('orders.')->group(function () {
+    Route::get('/', [OrderController::class, 'index'])->name('index');
+    Route::get('/{order}', [OrderController::class, 'show'])->name('show');
 });
 
 Route::get('/dashboard', function () {
@@ -62,15 +73,19 @@ Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/medewerkers')->na
     Route::post('/', [StaffController::class, 'store'])->name('store');
 });
 
-// Alleen de keuken mag op deze pagina komen
-Route::get('/keuken', function () {
-    return view('keuken.dashboard');
-})->middleware(['auth', 'role:keuken'])->name('keuken.dashboard');
+// Keuken: alleen voor de keuken
+Route::middleware(['auth', 'role:keuken'])->prefix('keuken')->group(function () {
+    Route::get('/', [KitchenController::class, 'index'])->name('keuken.dashboard');
+    Route::patch('/bestellingen/{order}/koken', [KitchenController::class, 'start'])->name('keuken.start');
+    Route::patch('/bestellingen/{order}/klaar', [KitchenController::class, 'ready'])->name('keuken.ready');
+});
 
-// Alleen de bezorger mag op deze pagina komen
-Route::get('/bezorger', function () {
-    return view('bezorger.dashboard');
-})->middleware(['auth', 'role:bezorger'])->name('bezorger.dashboard');
+// Bezorger: alleen voor bezorgers
+Route::middleware(['auth', 'role:bezorger'])->prefix('bezorger')->group(function () {
+    Route::get('/', [CourierController::class, 'index'])->name('bezorger.dashboard');
+    Route::patch('/bestellingen/{order}/meenemen', [CourierController::class, 'pickUp'])->name('bezorger.pickup');
+    Route::patch('/bestellingen/{order}/bezorgd', [CourierController::class, 'deliver'])->name('bezorger.deliver');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

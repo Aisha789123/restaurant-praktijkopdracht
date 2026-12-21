@@ -9,6 +9,7 @@ use App\Services\DeliveryException;
 use App\Services\DeliveryFee;
 use App\Services\PdokAddressLookup;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
@@ -39,6 +40,9 @@ class CheckoutController extends Controller
             'feeCents' => $feeCents,
             // Alleen een totaal als we op dit adres bezorgen
             'totalCents' => $feeCents === null ? null : $summary['total_cents'] + $feeCents,
+            // Nieuw nummer bij elke keer dat de pagina laadt. Twee keer klikken op Bestellen
+            // stuurt hetzelfde nummer, zodat er maar één bestelling komt.
+            'checkoutToken' => (string) Str::uuid(),
         ]);
     }
 

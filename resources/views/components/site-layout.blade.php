@@ -1,5 +1,5 @@
 {{-- De opmaak voor het menu en de beheerpagina's (werkt ook zonder inloggen) --}}
-@props(['title' => null])
+@props(['title' => null, 'refresh' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -9,6 +9,11 @@
 
         <!-- Paginatitel, met de naam van het restaurant erachter -->
         <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name') }}</title>
+
+        @if ($refresh)
+            <!-- Ververs deze pagina vanzelf na zoveel seconden (zonder JavaScript) -->
+            <meta http-equiv="refresh" content="{{ $refresh }}">
+        @endif
 
         <!-- Lettertype, ook in extra dik (800 en 900) voor de koppen -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -39,6 +44,10 @@
                         <a href="{{ route('dashboard') }}" class="text-white underline decoration-yellow-400 decoration-2 underline-offset-4 hover:text-yellow-300">
                             Hoi {{ auth()->user()->name }}
                         </a>
+
+                        @if (auth()->user()->role === 'klant')
+                            <a href="{{ route('orders.index') }}" class="hover:text-white">Mijn bestellingen</a>
+                        @endif
 
                         <a href="{{ route('profile.edit') }}" class="hover:text-white">Profiel</a>
 
