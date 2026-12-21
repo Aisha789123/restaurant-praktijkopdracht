@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\Eigenaar\DishController;
 use App\Http\Controllers\Eigenaar\StaffController;
 use App\Http\Controllers\MenuController;
@@ -8,6 +9,15 @@ use Illuminate\Support\Facades\Route;
 
 // Het menu is openbaar: iedereen mag het zien, ook zonder inloggen
 Route::get('/', [MenuController::class, 'index'])->name('menu');
+
+// Winkelmand: voor gasten en klanten, niet voor eigenaar, keuken of bezorger
+Route::middleware('klant-of-gast')->prefix('winkelmand')->name('cart.')->group(function () {
+    Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::post('/', [CartController::class, 'add'])->name('add');
+    // {dishId} is een gewoon getal, zodat weghalen ook werkt als het gerecht niet meer bestaat
+    Route::patch('/{dishId}', [CartController::class, 'update'])->whereNumber('dishId')->name('update');
+    Route::delete('/{dishId}', [CartController::class, 'remove'])->whereNumber('dishId')->name('remove');
+});
 
 Route::get('/dashboard', function () {
     // Kijk naar de rol en stuur door naar het juiste scherm

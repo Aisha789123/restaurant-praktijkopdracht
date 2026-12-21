@@ -18,7 +18,8 @@
 
                     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($category->dishes as $dish)
-                            <article class="bg-white border-4 border-black rounded-2xl overflow-hidden">
+                            {{-- Het id zorgt dat je na "In winkelmand" weer bij dit gerecht uitkomt --}}
+                            <article id="gerecht-{{ $dish->id }}" class="scroll-mt-4 bg-white border-4 border-black rounded-2xl overflow-hidden flex flex-col">
                                 @if ($dish->imageUrl())
                                     <!-- Het plaatje van het gerecht -->
                                     <img src="{{ $dish->imageUrl() }}" alt="{{ $dish->name }}" class="w-full aspect-[4/3] object-cover">
@@ -36,6 +37,18 @@
                                         {{ $dish->formattedPrice() }}
                                     </span>
                                 </div>
+
+                                <!-- Knop voor de winkelmand: alleen voor gasten en klanten -->
+                                @if (\App\Services\Cart::canUse())
+                                    <!-- mt-auto: de knop staat altijd onderaan, ook als de naam twee regels is -->
+                                    <form method="POST" action="{{ route('cart.add') }}" class="px-4 pb-4 mt-auto">
+                                        @csrf
+                                        <input type="hidden" name="dish_id" value="{{ $dish->id }}">
+                                        <button type="submit" class="w-full rounded-full bg-black text-yellow-400 font-black uppercase px-4 py-3 hover:bg-gray-800">
+                                            + In winkelmand
+                                        </button>
+                                    </form>
+                                @endif
                             </article>
                         @endforeach
                     </div>
@@ -48,4 +61,17 @@
             <p class="text-xl font-bold">Er staat nog niets op het menu.</p>
         @endif
     </main>
+
+    {{-- Melding onderin beeld na "In winkelmand", zodat je hem ook ziet als je ver naar beneden bent gescrold --}}
+    <!-- cart_status is een eigen naam, zodat meldingen van andere pagina's hier niet verschijnen -->
+    @if (session('cart_status') || $errors->any())
+        <div class="fixed bottom-4 inset-x-4 sm:left-auto sm:right-4 sm:w-96 z-10 rounded-2xl border-4 border-black bg-white p-4 shadow-lg">
+            <p class="font-bold {{ $errors->any() ? 'text-red-700' : '' }}">{{ session('cart_status') ?? $errors->first() }}</p>
+            @if (session('cart_status'))
+                <a href="{{ route('cart.index') }}" class="mt-2 inline-block rounded-full bg-green-700 text-white font-black px-4 py-2 hover:bg-green-600">
+                    Bekijk winkelmand
+                </a>
+            @endif
+        </div>
+    @endif
 </x-site-layout>

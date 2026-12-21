@@ -34,7 +34,16 @@ class Dish extends Model
      */
     public function formattedPrice(): string
     {
-        return '€ '.number_format($this->price_cents / 100, 2, ',', '.');
+        return self::formatCents($this->price_cents);
+    }
+
+    /**
+     * Maak van een aantal centen een prijs als tekst: 2500 wordt "€ 25,00".
+     * Handig voor een regelprijs of het totaal in de winkelmand.
+     */
+    public static function formatCents(int $cents): string
+    {
+        return '€ '.number_format($cents / 100, 2, ',', '.');
     }
 
     /**

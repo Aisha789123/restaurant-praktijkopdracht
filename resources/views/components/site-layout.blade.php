@@ -26,6 +26,13 @@
                 </a>
 
                 <nav class="flex flex-wrap items-center gap-3 text-sm sm:text-base font-bold">
+                    <!-- Winkelmand met aantal: alleen voor gasten en klanten -->
+                    @if (\App\Services\Cart::canUse())
+                        <a href="{{ route('cart.index') }}" class="rounded-full border-2 border-yellow-400 px-3 py-1 hover:bg-yellow-400 hover:text-black">
+                            🛒 Winkelmand ({{ \App\Services\Cart::count() }})
+                        </a>
+                    @endif
+
                     @auth
                         <!-- Iemand is ingelogd -->
                         <!-- Via /dashboard kom je op je eigen scherm (klant gaat naar het menu) -->

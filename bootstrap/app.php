@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
+            // Alleen gasten en klanten (voor de winkelmand)
+            'klant-of-gast' => \App\Http\Middleware\CustomerOrGuest::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

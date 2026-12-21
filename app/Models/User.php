@@ -18,6 +18,16 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Standaardwaarde voor een nieuwe gebruiker, net als in de database.
+     * Zo weet het model meteen na registreren al dat iemand klant is.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'klant',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
