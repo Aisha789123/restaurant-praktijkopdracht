@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Eigenaar\DishController;
+use App\Http\Controllers\Eigenaar\StaffController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,13 @@ Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/gerechten')->name
     Route::put('/{dish}', [DishController::class, 'update'])->name('update');
     // Eén knop om een gerecht aan of uit te zetten
     Route::patch('/{dish}/aan-uit', [DishController::class, 'toggle'])->name('toggle');
+});
+
+// Medewerkers beheren: alleen voor de eigenaar
+Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/medewerkers')->name('eigenaar.medewerkers.')->group(function () {
+    Route::get('/', [StaffController::class, 'index'])->name('index');
+    Route::get('/nieuw', [StaffController::class, 'create'])->name('create');
+    Route::post('/', [StaffController::class, 'store'])->name('store');
 });
 
 // Alleen de keuken mag op deze pagina komen

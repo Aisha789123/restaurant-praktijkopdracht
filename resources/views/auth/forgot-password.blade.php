@@ -1,25 +1,34 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+    <h1 class="text-3xl sm:text-4xl font-black uppercase leading-none mb-4">Wachtwoord vergeten</h1>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <p class="mb-6 font-semibold">
+        Geen probleem. Vul je e-mailadres in, dan sturen we je een link waarmee je een nieuw wachtwoord kunt kiezen.
+    </p>
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <!-- Melding nadat de e-mail is verstuurd -->
+    @if (session('status'))
+        <p class="mb-4 rounded-xl border-4 border-green-700 bg-green-100 px-4 py-3 font-bold">{{ session('status') }}</p>
+    @endif
+
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
         @csrf
 
-        <!-- Email Address -->
+        <!-- E-mailadres -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="block font-extrabold mb-1">E-mailadres</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
+                class="w-full rounded-xl border-4 border-black focus:border-green-700 focus:ring-green-700">
+            @error('email')
+                <p class="mt-1 text-red-700 font-bold">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4">
+            <a href="{{ route('login') }}" class="font-bold underline">Terug naar inloggen</a>
+
+            <button type="submit" class="w-full sm:w-auto rounded-full bg-green-700 text-white font-black px-6 py-3 hover:bg-green-600">
+                Stuur de link
+            </button>
         </div>
     </form>
 </x-guest-layout>

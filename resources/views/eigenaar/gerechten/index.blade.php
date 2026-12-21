@@ -60,7 +60,8 @@
                                     <form method="POST" action="{{ route('eigenaar.gerechten.toggle', $dish) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="rounded-full bg-black text-yellow-400 px-4 py-2 font-bold hover:bg-gray-800">
+                                        <!-- Zelfde dikke rand als Aanpassen, zodat beide knoppen even hoog zijn -->
+                                        <button type="submit" class="rounded-full border-4 border-black bg-black text-yellow-400 px-4 py-2 font-bold hover:bg-gray-800">
                                             {{ $dish->is_available ? 'Zet uit' : 'Zet aan' }}
                                         </button>
                                     </form>

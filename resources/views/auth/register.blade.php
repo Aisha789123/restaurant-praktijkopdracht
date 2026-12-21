@@ -1,52 +1,51 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+    <h1 class="text-4xl font-black uppercase leading-none mb-6">Registreren</h1>
+
+    <form method="POST" action="{{ route('register') }}" class="space-y-5">
         @csrf
 
-        <!-- Name -->
+        <!-- Naam -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <label for="name" class="block font-extrabold mb-1">Naam</label>
+            <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus autocomplete="name"
+                class="w-full rounded-xl border-4 border-black focus:border-green-700 focus:ring-green-700">
+            @error('name')
+                <p class="mt-1 text-red-700 font-bold">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <!-- E-mailadres -->
+        <div>
+            <label for="email" class="block font-extrabold mb-1">E-mailadres</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="username"
+                class="w-full rounded-xl border-4 border-black focus:border-green-700 focus:ring-green-700">
+            @error('email')
+                <p class="mt-1 text-red-700 font-bold">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <!-- Wachtwoord, twee keer invullen -->
+        <div>
+            <label for="password" class="block font-extrabold mb-1">Wachtwoord (minstens 8 tekens)</label>
+            <input id="password" name="password" type="password" required autocomplete="new-password"
+                class="w-full rounded-xl border-4 border-black focus:border-green-700 focus:ring-green-700">
+            @error('password')
+                <p class="mt-1 text-red-700 font-bold">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <label for="password_confirmation" class="block font-extrabold mb-1">Wachtwoord nog een keer</label>
+            <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
+                class="w-full rounded-xl border-4 border-black focus:border-green-700 focus:ring-green-700">
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4">
+            <a href="{{ route('login') }}" class="font-bold underline">Heb je al een account?</a>
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
+            <button type="submit" class="w-full sm:w-auto rounded-full bg-green-700 text-white font-black px-6 py-3 hover:bg-green-600">
+                Registreren
+            </button>
         </div>
     </form>
 </x-guest-layout>
