@@ -1,0 +1,52 @@
+{{-- De opmaak voor het menu en de beheerpagina's (werkt ook zonder inloggen) --}}
+@props(['title' => null])
+
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <!-- Paginatitel, met de naam van het restaurant erachter -->
+        <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name') }}</title>
+
+        <!-- Lettertype, ook in extra dik (800 en 900) voor de koppen -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=figtree:400,600,800,900&display=swap" rel="stylesheet" />
+
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+    <body class="font-sans antialiased bg-yellow-50 text-black">
+        <!-- Bovenbalk: zwart met gele tekst -->
+        <header class="bg-black text-yellow-400">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+                <a href="{{ route('menu') }}" class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                    {{ config('app.name') }}
+                </a>
+
+                <nav class="flex items-center gap-3 text-sm sm:text-base font-bold">
+                    @auth
+                        <!-- Iemand is ingelogd -->
+                        <span class="text-white">Hoi {{ auth()->user()->name }}</span>
+
+                        <!-- Uitloggen moet met een POST-formulier (met csrf) -->
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="rounded-full bg-yellow-400 text-black px-4 py-2 hover:bg-yellow-300">
+                                Uitloggen
+                            </button>
+                        </form>
+                    @else
+                        <!-- Een gast ziet inloggen en registreren -->
+                        <a href="{{ route('login') }}" class="hover:text-white">Inloggen</a>
+                        <a href="{{ route('register') }}" class="rounded-full bg-green-700 text-white px-4 py-2 hover:bg-green-600">
+                            Registreren
+                        </a>
+                    @endauth
+                </nav>
+            </div>
+        </header>
+
+        {{ $slot }}
+    </body>
+</html>

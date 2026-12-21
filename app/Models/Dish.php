@@ -36,4 +36,30 @@ class Dish extends Model
     {
         return '€ '.number_format($this->price_cents / 100, 2, ',', '.');
     }
+
+    /**
+     * Is de foto een vaste foto uit public/images/gerechten?
+     */
+    public function hasFixedImage(): bool
+    {
+        return str_starts_with((string) $this->image, 'images/');
+    }
+
+    /**
+     * Geef de link naar de foto, of null als er geen foto is.
+     */
+    public function imageUrl(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        // Vaste foto, bijvoorbeeld "images/gerechten/carbonara.jpg" in de map public
+        if ($this->hasFixedImage()) {
+            return asset($this->image);
+        }
+
+        // Geüploade foto op de public disk, bereikbaar via de link public/storage
+        return asset('storage/'.$this->image);
+    }
 }

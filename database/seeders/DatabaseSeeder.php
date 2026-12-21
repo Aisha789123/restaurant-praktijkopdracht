@@ -49,8 +49,8 @@ class DatabaseSeeder extends Seeder
             $category = Category::firstOrCreate(['name' => $categoryName]);
 
             foreach ($dishes as $dishName => $priceCents) {
-                // updateOrCreate: bestaat het gerecht al, dan alleen de prijs bijwerken
-                Dish::updateOrCreate(
+                // firstOrCreate: bestaat het gerecht al, dan blijft het zoals de eigenaar het heeft ingesteld
+                Dish::firstOrCreate(
                     ['category_id' => $category->id, 'name' => $dishName],
                     ['price_cents' => $priceCents],
                 );

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Eigenaar\DishController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,17 @@ Route::get('/dashboard', function () {
 Route::get('/eigenaar', function () {
     return view('eigenaar.dashboard');
 })->middleware(['auth', 'role:eigenaar'])->name('eigenaar.dashboard');
+
+// Menubeheer: alleen voor de eigenaar
+Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/gerechten')->name('eigenaar.gerechten.')->group(function () {
+    Route::get('/', [DishController::class, 'index'])->name('index');
+    Route::get('/nieuw', [DishController::class, 'create'])->name('create');
+    Route::post('/', [DishController::class, 'store'])->name('store');
+    Route::get('/{dish}/bewerken', [DishController::class, 'edit'])->name('edit');
+    Route::put('/{dish}', [DishController::class, 'update'])->name('update');
+    // Eén knop om een gerecht aan of uit te zetten
+    Route::patch('/{dish}/aan-uit', [DishController::class, 'toggle'])->name('toggle');
+});
 
 // Alleen de keuken mag op deze pagina komen
 Route::get('/keuken', function () {
