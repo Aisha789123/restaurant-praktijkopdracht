@@ -22,25 +22,41 @@ class DatabaseSeeder extends Seeder
         $eigenaar->role = 'eigenaar';
         $eigenaar->save();
 
-        // Het menu: per groep de gerechten met hun prijs in centen
+        // Demo-accounts voor de medewerkers: e-mail => [naam, wachtwoord, rol]
+        $medewerkers = [
+            'keuken@restaurant.test' => ['Keuken', 'demo-keuken', 'keuken'],
+            'bezorger@restaurant.test' => ['Bezorger', 'demo-bezorger', 'bezorger'],
+        ];
+
+        foreach ($medewerkers as $email => [$naam, $wachtwoord, $rol]) {
+            // Zelfde aanpak als bij de eigenaar: zoeken op e-mail, anders nieuw
+            $medewerker = User::firstOrNew(['email' => $email]);
+
+            $medewerker->name = $naam;
+            $medewerker->password = $wachtwoord;
+            $medewerker->role = $rol;
+            $medewerker->save();
+        }
+
+        // Het menu: per groep de gerechten met [prijs in centen, vaste foto]
         $menu = [
             'Pasta' => [
-                'Pasta Carbonara' => 1250,
-                'Pasta Bolognese' => 1195,
-                'Pasta Pesto' => 1095,
+                'Pasta Carbonara' => [1250, 'images/gerechten/pasta-carbonara.jpg'],
+                'Pasta Bolognese' => [1195, 'images/gerechten/pasta-bolognese.jpg'],
+                'Pasta Pesto' => [1095, 'images/gerechten/pasta-pesto.jpg'],
             ],
             'Stokbrood' => [
-                'Stokbrood Kruidenboter' => 595,
-                'Stokbrood Tomaat Mozzarella' => 750,
-                'Stokbrood Kip Pesto' => 850,
+                'Stokbrood Kruidenboter' => [595, 'images/gerechten/stokbrood-kruidenboter.jpg'],
+                'Stokbrood Tomaat Mozzarella' => [750, 'images/gerechten/stokbrood-tomaat-mozzarella.jpg'],
+                'Stokbrood Kip Pesto' => [850, 'images/gerechten/stokbrood-kip-pesto.jpg'],
             ],
             'Desserts' => [
-                'Tiramisu' => 650,
-                'Chocolademousse' => 595,
+                'Tiramisu' => [650, 'images/gerechten/tiramisu.jpg'],
+                'Chocolademousse' => [595, 'images/gerechten/chocolademousse.jpg'],
             ],
             'Drinken' => [
-                'Cola' => 300,
-                'Verse Jus d\'Orange' => 395,
+                'Cola' => [300, 'images/gerechten/cola.jpg'],
+                'Verse Jus d\'Orange' => [395, 'images/gerechten/jus-d-orange.jpg'],
             ],
         ];
 
@@ -48,12 +64,18 @@ class DatabaseSeeder extends Seeder
             // firstOrCreate: maak de groep alleen als hij nog niet bestaat
             $category = Category::firstOrCreate(['name' => $categoryName]);
 
-            foreach ($dishes as $dishName => $priceCents) {
+            foreach ($dishes as $dishName => [$priceCents, $image]) {
                 // firstOrCreate: bestaat het gerecht al, dan blijft het zoals de eigenaar het heeft ingesteld
-                Dish::firstOrCreate(
+                $dish = Dish::firstOrCreate(
                     ['category_id' => $category->id, 'name' => $dishName],
-                    ['price_cents' => $priceCents],
+                    ['price_cents' => $priceCents, 'image' => $image],
                 );
+
+                // Bestond het gerecht al zonder foto? Dan alleen de foto invullen
+                if (! $dish->image) {
+                    $dish->image = $image;
+                    $dish->save();
+                }
             }
         }
     }

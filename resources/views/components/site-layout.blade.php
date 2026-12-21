@@ -19,15 +19,21 @@
     <body class="font-sans antialiased bg-yellow-50 text-black">
         <!-- Bovenbalk: zwart met gele tekst -->
         <header class="bg-black text-yellow-400">
-            <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <!-- flex-wrap: op een smal scherm gaan de links netjes naar een nieuwe regel -->
+            <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <a href="{{ route('menu') }}" class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
                     {{ config('app.name') }}
                 </a>
 
-                <nav class="flex items-center gap-3 text-sm sm:text-base font-bold">
+                <nav class="flex flex-wrap items-center gap-3 text-sm sm:text-base font-bold">
                     @auth
                         <!-- Iemand is ingelogd -->
-                        <span class="text-white">Hoi {{ auth()->user()->name }}</span>
+                        <!-- Via /dashboard kom je op je eigen scherm (klant gaat naar het menu) -->
+                        <a href="{{ route('dashboard') }}" class="text-white underline decoration-yellow-400 decoration-2 underline-offset-4 hover:text-yellow-300">
+                            Hoi {{ auth()->user()->name }}
+                        </a>
+
+                        <a href="{{ route('profile.edit') }}" class="hover:text-white">Profiel</a>
 
                         <!-- Uitloggen moet met een POST-formulier (met csrf) -->
                         <form method="POST" action="{{ route('logout') }}">

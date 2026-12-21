@@ -1,58 +1,49 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Bakkie Pasta
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Bakkie Pasta is een webapplicatie voor een klein pastarestaurant dat ook bezorgt. Klanten kunnen het menu bekijken. Het restaurant kan het menu en de medewerkers zelf beheren. Ik maak dit project als praktijkopdracht voor een stage, in 5 stappen.
 
-## About Laravel
+## Wie kan wat?
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Klant**
+Iedereen kan het menu bekijken, ook zonder in te loggen. Je ziet de gerechten per groep, met naam, prijs en foto. Wie zich registreert, is automatisch klant.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Eigenaar**
+De eigenaar heeft een eigen scherm met twee knoppen:
+- **Gerechten:** gerechten toevoegen en aanpassen (groep, naam, prijs en foto), en met één knop aan- of uitzetten.
+- **Medewerkers:** accounts maken voor de keuken en de bezorgers.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Keuken en bezorger**
+Medewerkers hebben elk een eigen scherm. In deze stap staat daar nog alleen een welkomsttekst. In een volgende stap komen daar de bestellingen.
 
-## Learning Laravel
+Na het inloggen stuurt de site iedereen automatisch naar het juiste scherm.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Wat is er in stap 1 gemaakt?
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Inloggen, registreren, wachtwoord vergeten en een profielpagina, allemaal in het Nederlands
+- Vier rollen (klant, eigenaar, keuken en bezorger) die elk alleen hun eigen pagina's kunnen openen
+- Een openbaar menu met tien gerechten in vier groepen, met foto's
+- Menubeheer en medewerkersbeheer voor de eigenaar
+- Eén stijl voor de hele site: geel, zwart en groen, ook voor op een telefoon
+- Automatische tests die de belangrijkste onderdelen en de toegang per rol controleren
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Keuzes en waarom
 
-## Agentic Development
+- **Laravel met Breeze.** Met Laravel heb ik op school al gewerkt. Laravel Breeze is de basis voor het inloggen, registreren en wachtwoord vergeten. Zo bleef er meer tijd over voor de rest. De schermen zijn vertaald en hebben de stijl van Bakkie Pasta.
+- **SQLite als database.** Dat is één bestand en je hoeft geen databaseserver te installeren. Daardoor is het project makkelijk te starten.
+- **De rol is een kolom bij de gebruiker.** Met vier vaste rollen is dat het simpelst. Een stukje code (middleware) controleert bij elke beveiligde pagina of je de juiste rol hebt.
+- **Niemand kan zichzelf eigenaar maken.** Wie zich registreert, wordt altijd klant. De eigenaar kan alleen accounts voor de keuken of bezorgers maken, en de server controleert dat ook.
+- **Prijzen in centen.** Een prijs van € 12,50 wordt opgeslagen als 1250. Met hele getallen krijg je geen afrondfouten.
+- **Gerechten aan- en uitzetten in plaats van verwijderen.** Zo raak je niets kwijt, bijvoorbeeld als een gerecht even op is.
+- **Alles wordt op de server gecontroleerd.** Wat iemand in een formulier invult, controleert de server altijd opnieuw, met foutmeldingen in het Nederlands.
+- **Kleine foto's.** De foto's zijn maximaal 800 pixels breed. Zo laadt het menu snel, ook op een telefoon.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Meer lezen
 
-```bash
-composer require laravel/boost --dev
+- [Het project starten](docs/starten.md): de commando's, de demo-accounts en hoe je "wachtwoord vergeten" test
+- [Datamodel](docs/datamodel.md): de tabellen en hoe ze met elkaar verbonden zijn
 
-php artisan boost:install
-```
+## Verantwoording
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- De basis voor het inloggen is **Laravel Breeze**.
+- Ik heb **AI als hulpmiddel** gebruikt, voor uitleg en bij het schrijven van code. Ik heb het project stap voor stap opgebouwd, keuzes gemaakt en het resultaat getest.
+- De **foto's van de gerechten zijn met AI gemaakt**. Het zijn geen foto's van een bestaand restaurant.

@@ -1,27 +1,25 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    <h1 class="text-3xl sm:text-4xl font-black uppercase leading-none mb-4">Wachtwoord bevestigen</h1>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <p class="mb-6 font-semibold">
+        Dit is een beveiligd deel van de site. Vul eerst je wachtwoord in om verder te gaan.
+    </p>
+
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-5">
         @csrf
 
-        <!-- Password -->
+        <!-- Wachtwoord -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <label for="password" class="block font-extrabold mb-1">Wachtwoord</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password"
+                class="w-full rounded-xl border-4 border-black focus:border-green-700 focus:ring-green-700">
+            @error('password')
+                <p class="mt-1 text-red-700 font-bold">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="w-full sm:w-auto rounded-full bg-green-700 text-white font-black px-6 py-3 hover:bg-green-600">
+            Bevestigen
+        </button>
     </form>
 </x-guest-layout>
