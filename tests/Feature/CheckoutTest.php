@@ -348,6 +348,37 @@ class CheckoutTest extends TestCase
         $this->assertMatchesRegularExpression('/<p id="geen-adres" class="[^"]*hidden/', $html);
     }
 
+    public function test_geel_vak_legt_uit_waarom_bestellen_uit_staat(): void
+    {
+        // Zonder adres: geel vak zichtbaar en Bestellen uit
+        $html = $this->actingAs($this->klant)
+            ->withSession(['cart' => [$this->carbonara->id => 1]])
+            ->get('/afrekenen')
+            ->assertSee('Zoek eerst je adres, daarna kun je bestellen.')
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<p id="zoek-eerst" class="[^"]*bg-yellow-300[^"]*"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<p id="zoek-eerst" class="[^"]*hidden/', $html);
+        $this->assertMatchesRegularExpression('/<button id="bestellen"[^>]*\sdisabled[\s>]/', $html);
+
+        // Het gele vak staat boven de knop
+        $this->assertLessThan(strpos($html, 'id="bestellen"'), strpos($html, 'id="zoek-eerst"'));
+    }
+
+    public function test_met_gecontroleerd_adres_is_het_gele_vak_verborgen(): void
+    {
+        $html = $this->actingAs($this->klant)
+            ->withSession([
+                'cart' => [$this->carbonara->id => 1],
+                'checkout_address' => $this->checkedAddress(),
+            ])
+            ->get('/afrekenen')
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<p id="zoek-eerst" class="[^"]*hidden/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<button id="bestellen"[^>]*\sdisabled[\s>]/', $html);
+    }
+
     public function test_zonder_adres_staat_de_uitleg_er_meteen(): void
     {
         $html = $this->actingAs($this->klant)

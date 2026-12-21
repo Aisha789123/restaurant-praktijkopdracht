@@ -1,10 +1,16 @@
 # Datamodel
 
-Dit zijn de tabellen van Bakkie Pasta na stap 1.
+Dit zijn de tabellen van Bakkie Pasta na stap 2.
 
 ```mermaid
 erDiagram
     CATEGORIES ||--o{ DISHES : "heeft"
+    USERS |o--o{ ORDERS : "bestelt (user_id)"
+    USERS |o--o{ ORDERS : "kookt (cook_id)"
+    USERS |o--o{ ORDERS : "zet op klaar (ready_by_id)"
+    USERS |o--o{ ORDERS : "bezorgt (courier_id)"
+    ORDERS ||--|{ ORDER_ITEMS : "bevat"
+    DISHES |o--o{ ORDER_ITEMS : "kopie van"
 
     USERS {
         bigint id PK
@@ -31,6 +37,40 @@ erDiagram
         boolean is_available "standaard true"
         timestamps created_at_updated_at
     }
+
+    ORDERS {
+        bigint id PK
+        bigint user_id FK "klant, mag leeg worden"
+        string customer_name "kopie van de naam"
+        string status "ontvangen, in_de_keuken, klaar, onderweg, bezorgd"
+        string postcode "bv. 1071DJ"
+        integer huisnummer
+        string toevoeging "mag leeg zijn"
+        string address "volledig adres van PDOK"
+        integer distance_meters "fietsafstand in meters"
+        integer subtotal_cents
+        integer delivery_fee_cents
+        integer total_cents
+        bigint cook_id FK "wie begon met koken"
+        bigint ready_by_id FK "wie zette hem op klaar"
+        bigint courier_id FK "wie bezorgde"
+        string checkout_token UK "uniek per afrekenpagina"
+        timestamp kitchen_started_at
+        timestamp ready_at
+        timestamp picked_up_at
+        timestamp delivered_at
+        timestamps created_at_updated_at "created_at = besteltijd"
+    }
+
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        bigint dish_id FK "mag leeg worden"
+        string dish_name "kopie van de naam"
+        integer price_cents "kopie van de prijs"
+        integer quantity "aantal"
+        timestamps created_at_updated_at
+    }
 ```
 
 ## Uitleg in gewone taal
@@ -53,11 +93,34 @@ Iedereen die kan inloggen staat in deze tabel. De kolom `role` bepaalt wat ieman
 
 | Rol        | Wat kan deze persoon?                                      |
 |------------|------------------------------------------------------------|
-| `klant`    | Het menu bekijken. Iedereen die zich registreert is klant. |
+| `klant`    | Het menu bekijken en bestellen. Iedereen die zich registreert is klant. |
 | `eigenaar` | Gerechten beheren en accounts voor medewerkers maken.      |
-| `keuken`   | Het keukenscherm zien.                                     |
-| `bezorger` | Het bezorgerscherm zien.                                   |
+| `keuken`   | Bestellingen koken en op klaar zetten.                     |
+| `bezorger` | Bestellingen meenemen en op bezorgd zetten.                |
 
-Users heeft nog geen relatie met de andere tabellen. Dat komt later, bijvoorbeeld als klanten gaan bestellen.
+### Orders (bestellingen)
+Eén rij per bestelling.
+
+- **Eén klant heeft veel bestellingen, en een bestelling hoort bij één klant** (`user_id`). Verwijdert een klant zijn account, dan wordt `user_id` leeg, maar de bestelling blijft bestaan. Daarom staat de naam ook als kopie in `customer_name`.
+- **Wie deed wat.** Een bestelling verwijst ook drie keer naar een medewerker: wie begon met koken (`cook_id`), wie hem op klaar zette (`ready_by_id`) en wie hem bezorgde (`courier_id`). Bij elke stap staat ook de tijd. `created_at` is de besteltijd. Dit hebben we nodig voor het rooster in stap 5.
+- **De status** gaat altijd in deze volgorde, één stap tegelijk:
+
+  | Status         | Wie zet hem zo?                | Tijd                  |
+  |----------------|--------------------------------|-----------------------|
+  | `ontvangen`    | de klant, door te bestellen    | `created_at`          |
+  | `in_de_keuken` | keuken: Begin met koken        | `kitchen_started_at`  |
+  | `klaar`        | keuken: Klaar                  | `ready_at`            |
+  | `onderweg`     | bezorger: Neem mee             | `picked_up_at`        |
+  | `bezorgd`      | dezelfde bezorger: Bezorgd     | `delivered_at`        |
+
+- **Het adres en de bedragen** zijn wat de server heeft gecontroleerd en berekend op het moment van bestellen, allemaal in centen en meters.
+- **`checkout_token`** is uniek. Klikt een klant twee keer op Bestellen, dan komt hetzelfde nummer twee keer binnen en wordt er maar één bestelling gemaakt.
+
+### Order_items (gerechten in een bestelling)
+Eén rij per gerecht in een bestelling, met het aantal.
+
+- **Eén bestelling heeft één of meer regels.** Wordt een bestelling verwijderd, dan gaan de regels mee.
+- **Naam en prijs zijn een kopie** van het moment van bestellen (`dish_name` en `price_cents`). Verandert de eigenaar later de prijs, dan blijft de oude bestelling kloppen.
+- **`dish_id`** wijst nog naar het gerecht. Wordt het gerecht verwijderd, dan wordt `dish_id` leeg, maar dankzij de kopie weet je nog wat er besteld is.
 
 De tabellen van Laravel zelf (zoals `sessions`, `cache`, `jobs` en `password_reset_tokens`) staan niet in het diagram, omdat ze niet over het restaurant gaan.

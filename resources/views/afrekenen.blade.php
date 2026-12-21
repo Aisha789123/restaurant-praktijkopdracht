@@ -142,6 +142,11 @@
                 <input type="hidden" form="adres-form" name="expected_total_cents" value="{{ $totalCents }}">
             @endif
 
+            <!-- Opvallend geel vak: waarom Bestellen uit staat. De JavaScript toont het ook als het adres verandert. -->
+            <p id="zoek-eerst" class="rounded-xl border-4 border-black bg-yellow-300 px-4 py-3 text-lg font-black {{ $address ? 'hidden' : '' }}">
+                Zoek eerst je adres, daarna kun je bestellen.
+            </p>
+
             <button id="bestellen" type="submit" form="adres-form" formaction="{{ route('checkout.order') }}" @disabled($totalCents === null)
                 class="w-full rounded-full bg-green-700 text-white text-xl font-black uppercase px-8 py-4 hover:bg-green-600 disabled:opacity-40 disabled:hover:bg-green-700 disabled:cursor-not-allowed">
                 Bestellen
@@ -156,6 +161,7 @@
             const form = document.getElementById('adres-form');
             const preview = document.getElementById('adres-preview');
             const geenAdres = document.getElementById('geen-adres');
+            const zoekEerst = document.getElementById('zoek-eerst');
             const bestellen = document.getElementById('bestellen');
             const bestellenWasUit = bestellen.disabled;
             let timer;
@@ -179,6 +185,7 @@
                     element.classList.toggle('hidden', changed);
                 });
                 geenAdres.classList.toggle('hidden', !changed);
+                zoekEerst.classList.toggle('hidden', !changed);
                 bestellen.disabled = changed || bestellenWasUit;
             }
 

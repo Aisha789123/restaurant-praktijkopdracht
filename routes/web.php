@@ -94,3 +94,8 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Onbekende pagina: toon onze eigen 404-pagina. Via deze route weet de pagina ook wie er is ingelogd.
+Route::fallback(function () {
+    abort(404);
+});

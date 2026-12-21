@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\LoginRedirect;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,8 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // intended: kwam je van /afrekenen, dan ga je daar weer naartoe, anders naar het dashboard
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Kwam je van /afrekenen, dan ga je daar weer naartoe. Een nieuwe klant mag daar komen.
+        // Pagina's voor andere rollen slaan we over: dan ga je naar je eigen scherm.
+        return LoginRedirect::for($user);
     }
 }

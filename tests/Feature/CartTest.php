@@ -132,6 +132,28 @@ class CartTest extends TestCase
             ->assertSee('id="regel-'.$this->carbonara->id.'"', false);
     }
 
+    public function test_winkelmand_heeft_geen_keuzelijst_of_knop_aanpassen_meer(): void
+    {
+        $this->withSession(['cart' => [$this->carbonara->id => 3]])
+            ->get('/winkelmand')
+            ->assertDontSee('<select', false)
+            ->assertDontSee('Aanpassen');
+    }
+
+    public function test_plus_en_min_werken_meteen_zonder_javascript(): void
+    {
+        $this->withSession(['cart' => [$this->carbonara->id => 3]]);
+
+        // Klik op + (stuurt 4) en daarna op − (stuurt 3)
+        $this->patch("/winkelmand/{$this->carbonara->id}", ['quantity' => 4]);
+        $this->assertSame(4, session('cart')[$this->carbonara->id]);
+        $this->get('/winkelmand')->assertSee('€ 50,00');
+
+        $this->patch("/winkelmand/{$this->carbonara->id}", ['quantity' => 3]);
+        $this->assertSame(3, session('cart')[$this->carbonara->id]);
+        $this->get('/winkelmand')->assertSee('€ 37,50');
+    }
+
     public function test_min_is_uit_bij_1_en_plus_is_uit_bij_20(): void
     {
         $this->withSession(['cart' => [$this->carbonara->id => 1, $this->tiramisu->id => 20]]);

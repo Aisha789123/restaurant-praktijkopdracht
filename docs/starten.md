@@ -66,6 +66,51 @@ Een klantaccount maak je zelf via **Registreren**.
 
 Let op: als je opnieuw seedt, worden de wachtwoorden van deze demo-accounts teruggezet naar de wachtwoorden hierboven. Gebruik deze accounts alleen om te oefenen, niet op een echte website.
 
+## Bestellen testen: vier adressen
+
+Log in als klant, leg iets in de winkelmand en klik op **Afrekenen**. Probeer dan deze adressen:
+
+| Postcode | Huisnummer | Wat je ziet                                                    |
+|----------|------------|----------------------------------------------------------------|
+| 1071DJ   | 6          | Museumplein 6, ongeveer 2,4 km fietsen: bezorgkosten € 2,50    |
+| 1078GZ   | 24         | Europaplein 24, ongeveer 3,9 km fietsen: bezorgkosten € 3,50   |
+| 1101AX   | 1          | Johan Cruijff Boulevard 1, ongeveer 8,8 km: "Wij bezorgen hier niet" |
+| 9999ZZ   | 1          | "We kunnen dit adres niet vinden."                             |
+
+Voor deze adressen heb je internet nodig: de site vraagt ze op bij PDOK en OSRM. De automatische tests (`php artisan test`) gebruiken nep-antwoorden en werken ook zonder internet.
+
+Daarna kun je de bestelling volgen. Log in een ander venster (bijvoorbeeld een privévenster) in als keuken en daarna als bezorger, en klik de bestelling door tot "Bezorgd".
+
+## Adres zoeken werkt niet? De CA-bundel instellen (Windows)
+
+Zie je bij elk adres "Het opzoeken van je adres lukt nu even niet"? Kijk dan in `storage/logs/laravel.log`. Staat daar `PDOK: geen verbinding of timeout` of `OSRM: geen verbinding of timeout`, terwijl je wel internet hebt? Dan kan PHP waarschijnlijk het SSL-certificaat van PDOK of OSRM niet controleren (cURL-fout 60). PHP heeft dan geen lijst met vertrouwde certificaten, een **CA-bundel**.
+
+Zet de controle van het certificaat nooit uit. Wijs PHP in plaats daarvan naar een CA-bundel:
+
+1. Zoek een CA-bundel op je computer. Heb je Git voor Windows, dan staat er al een:
+   `C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt`
+   Heb je geen Git? Download dan `cacert.pem` van <https://curl.se/docs/caextract.html> en zet het bijvoorbeeld in `C:\php\cacert.pem`.
+2. Zoek welk `php.ini`-bestand PHP gebruikt:
+
+   ```sh
+   php --ini
+   ```
+
+   Kijk bij "Loaded Configuration File". Bij Herd Lite is dat bijvoorbeeld `C:\Users\<jouw naam>\.config\herd-lite\bin\php.ini`.
+3. Open dat bestand en zet onderaan deze twee regels, met het pad van stap 1:
+
+   ```ini
+   curl.cainfo="C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt"
+   openssl.cafile="C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt"
+   ```
+
+4. Stop `composer run dev` met `Ctrl + C` en start het opnieuw.
+5. Controleer het. Hier moet een pad staan, niet leeg:
+
+   ```sh
+   php -r "echo ini_get('curl.cainfo');"
+   ```
+
 ## Wachtwoord vergeten? De mail staat in een logbestand
 
 Lokaal verstuurt de app geen echte e-mails. In `.env` staat `MAIL_MAILER=log`. Daardoor schrijft Laravel elke e-mail in het bestand:
