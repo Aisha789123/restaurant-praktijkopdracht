@@ -113,8 +113,13 @@
                 <span class="text-3xl font-black">{{ \App\Models\Dish::formatCents($totalCents) }}</span>
             </div>
 
-            <!-- Bestellen komt in de volgende stap -->
-            <p class="font-semibold">Bestellen kan binnenkort.</p>
+            <!-- Naar afrekenen. Een gast moet eerst inloggen en komt daarna vanzelf terug. -->
+            <a href="{{ route('checkout.show') }}" class="block w-full sm:w-auto sm:inline-block text-center rounded-full bg-green-700 text-white text-xl font-black uppercase px-8 py-4 hover:bg-green-600">
+                Afrekenen
+            </a>
+            @guest
+                <p class="font-semibold">Je logt eerst in of maakt een account aan. Je winkelmand blijft bewaard.</p>
+            @endguest
         @endif
     </main>
 </x-site-layout>

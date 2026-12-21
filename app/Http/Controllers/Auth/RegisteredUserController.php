@@ -46,6 +46,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // intended: kwam je van /afrekenen, dan ga je daar weer naartoe, anders naar het dashboard
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 }

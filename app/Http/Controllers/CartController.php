@@ -14,48 +14,14 @@ class CartController extends Controller
      */
     public function index()
     {
-        $items = Cart::items();
-
-        // Naam en prijs komen altijd uit de database, niet uit de sessie
-        $dishes = Dish::whereIn('id', array_keys($items))->get()->keyBy('id');
-
-        $lines = [];
-        $removed = [];
-
-        foreach ($items as $dishId => $quantity) {
-            $dish = $dishes->get($dishId);
-
-            // Bestaat het gerecht niet meer? Dan weghalen (de naam weten we niet)
-            if (! $dish) {
-                Cart::remove($dishId);
-                $removed[] = 'Een gerecht bestaat niet meer en is uit je winkelmand gehaald.';
-
-                continue;
-            }
-
-            // Staat het gerecht uit? Dan weghalen en de naam noemen
-            if (! $dish->is_available) {
-                Cart::remove($dishId);
-                $removed[] = $dish->name.' is niet meer beschikbaar en is uit je winkelmand gehaald.';
-
-                continue;
-            }
-
-            $lines[] = [
-                'dish' => $dish,
-                'quantity' => $quantity,
-                // Prijs per regel in centen: prijs keer aantal
-                'subtotal_cents' => $dish->price_cents * $quantity,
-            ];
-        }
-
-        // Het totaal is alle regelprijzen bij elkaar
-        $totalCents = array_sum(array_column($lines, 'subtotal_cents'));
+        // Regels, weggehaalde gerechten en totaal komen uit de Cart-klasse
+        $summary = Cart::summary();
 
         return view('winkelmand', [
-            'lines' => $lines,
-            'removed' => $removed,
-            'totalCents' => $totalCents,
+            'lines' => $summary['lines'],
+            // Ook meldingen die het afrekenen heeft doorgestuurd
+            'removed' => array_merge($summary['removed'], session('removed', [])),
+            'totalCents' => $summary['total_cents'],
         ]);
     }
 

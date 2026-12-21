@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Eigenaar\DishController;
 use App\Http\Controllers\Eigenaar\StaffController;
 use App\Http\Controllers\MenuController;
@@ -17,6 +18,14 @@ Route::middleware('klant-of-gast')->prefix('winkelmand')->name('cart.')->group(f
     // {dishId} is een gewoon getal, zodat weghalen ook werkt als het gerecht niet meer bestaat
     Route::patch('/{dishId}', [CartController::class, 'update'])->whereNumber('dishId')->name('update');
     Route::delete('/{dishId}', [CartController::class, 'remove'])->whereNumber('dishId')->name('remove');
+});
+
+// Afrekenen: alleen voor een ingelogde klant. Een gast moet eerst inloggen.
+Route::middleware(['auth', 'role:klant'])->prefix('afrekenen')->name('checkout.')->group(function () {
+    Route::get('/', [CheckoutController::class, 'show'])->name('show');
+    // Max 30 keer per minuut adres zoeken, zodat niemand PDOK via ons kan bestoken
+    Route::post('/adres', [CheckoutController::class, 'lookup'])->middleware('throttle:30,1')->name('lookup');
+    Route::get('/adres', [CheckoutController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
 });
 
 Route::get('/dashboard', function () {
