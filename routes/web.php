@@ -8,13 +8,30 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    // Kijk naar de rol en stuur door naar het juiste scherm
+    return match (auth()->user()->role) {
+        'eigenaar' => redirect()->route('eigenaar.dashboard'),
+        'keuken' => redirect()->route('keuken.dashboard'),
+        'bezorger' => redirect()->route('bezorger.dashboard'),
+        // Een klant (of een andere rol) ziet de gewone pagina
+        default => view('dashboard'),
+    };
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Alleen de eigenaar mag op deze pagina komen
 Route::get('/eigenaar', function () {
     return view('eigenaar.dashboard');
 })->middleware(['auth', 'role:eigenaar'])->name('eigenaar.dashboard');
+
+// Alleen de keuken mag op deze pagina komen
+Route::get('/keuken', function () {
+    return view('keuken.dashboard');
+})->middleware(['auth', 'role:keuken'])->name('keuken.dashboard');
+
+// Alleen de bezorger mag op deze pagina komen
+Route::get('/bezorger', function () {
+    return view('bezorger.dashboard');
+})->middleware(['auth', 'role:bezorger'])->name('bezorger.dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
