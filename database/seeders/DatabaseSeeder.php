@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Dish;
+use App\Models\OpeningHour;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -36,6 +37,15 @@ class DatabaseSeeder extends Seeder
             $medewerker->password = $wachtwoord;
             $medewerker->role = $rol;
             $medewerker->save();
+        }
+
+        // Openingstijden: elke dag 16:00 tot 22:00.
+        // firstOrCreate: bestaat een weekdag al, dan blijven de tijden van de eigenaar staan.
+        foreach (range(1, 7) as $weekday) {
+            OpeningHour::firstOrCreate(
+                ['weekday' => $weekday],
+                ['opens_at' => '16:00', 'closes_at' => '22:00'],
+            );
         }
 
         // Het menu: per groep de gerechten met [prijs in centen, vaste foto]

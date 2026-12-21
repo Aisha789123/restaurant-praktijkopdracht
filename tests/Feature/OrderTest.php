@@ -28,6 +28,9 @@ class OrderTest extends TestCase
         $this->carbonara = Dish::create(['category_id' => $pasta->id, 'name' => 'Pasta Carbonara', 'price_cents' => 1250]);
         $this->tiramisu = Dish::create(['category_id' => $pasta->id, 'name' => 'Tiramisu', 'price_cents' => 650]);
         $this->klant = User::factory()->create(['name' => 'Kim Klant', 'role' => 'klant']);
+
+        // De zaak is open: de vaste testtijd (woensdag 18:00) valt tussen 16:00 en 22:00
+        $this->openEveryDay();
     }
 
     // Een gecontroleerd adres zoals de server het in de sessie zet

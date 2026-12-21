@@ -6,6 +6,7 @@ use App\Models\Dish;
 use App\Models\Order;
 use App\Services\Cart;
 use App\Services\CheckedAddress;
+use App\Services\OpeningHours;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,13 @@ class OrderController extends Controller
         // Is er met deze afrekenpagina al besteld (twee keer geklikt)? Dan naar die bestelling.
         if ($existing = $this->findByToken($data['checkout_token'], $user->id)) {
             return redirect()->route('orders.show', $existing);
+        }
+
+        // Opnieuw controleren of we open zijn: een oude pagina of een zelfgemaakt formulier mag niet werken.
+        // We maken de winkelmand niet leeg, zodat de klant later gewoon kan bestellen.
+        $opening = OpeningHours::status();
+        if (! $opening['open']) {
+            return $this->backToCheckout('We zijn nu gesloten, dus bestellen kan nu niet. '.$opening['text'].'. Je winkelmand blijft bewaard.');
         }
 
         // De winkelmand opnieuw opbouwen met de prijzen uit de database

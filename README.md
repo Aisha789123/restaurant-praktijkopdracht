@@ -10,16 +10,21 @@ Iedereen kan het menu bekijken, ook zonder in te loggen. Je ziet de gerechten pe
 Sinds stap 2 kan een klant ook bestellen:
 - Gerechten in de **winkelmand** leggen, het aantal aanpassen met de knoppen min en plus, en gerechten weghalen. Dit kan ook als gast. Na het inloggen blijft de winkelmand bewaard.
 - **Afrekenen:** postcode en huisnummer invullen. De site zoekt zelf de straat en plaats op, rekent de fietsafstand uit en laat de bezorgkosten en het totaal zien.
-- **Bestellen.** Je betaalt bij de bezorger.
+- **Bestellen.** Je betaalt bij de bezorger. Bestellen kan alleen als de zaak open is.
 - Daarna een **statuspagina** met een balk die laat zien waar de bestelling is. De pagina ververst zichzelf. Onder **Mijn bestellingen** staan al je bestellingen.
 
+Sinds stap 3 ziet iedereen op het menu, in de winkelmand en bij afrekenen of de zaak open is, bijvoorbeeld "Nu open tot 22:00" of "Gesloten, morgen open om 16:00". Onderaan het menu staan de tijden van deze week. Is de zaak dicht, dan kun je wel alvast iets in je winkelmand leggen, maar nog niet bestellen.
+
 **Eigenaar**
-De eigenaar heeft een eigen scherm met twee knoppen:
+De eigenaar heeft een eigen scherm met drie knoppen:
 - **Gerechten:** gerechten toevoegen en aanpassen (groep, naam, prijs en foto), en met één knop aan- of uitzetten.
 - **Medewerkers:** accounts maken voor de keuken en de bezorgers.
+- **Openingstijden:** per weekdag een open- en sluittijd, of dicht. Met **Eén dag anders** kies je voor één datum andere tijden of dicht, met een reden. Bij elke **feestdag** kies je open of dicht.
+
+Heeft de eigenaar bij een feestdag in de komende 30 dagen nog niets gekozen, dan staat er een opvallende waarschuwing op zijn scherm.
 
 **Keuken**
-De keuken ziet de nieuwe bestellingen, de oudste eerst, met de gerechten en de aantallen. Het adres staat er niet bij, want dat heeft de keuken niet nodig. Met grote knoppen zet een kok een bestelling op **Begin met koken** en daarna op **Klaar**. Het scherm ververst zichzelf.
+De keuken ziet de nieuwe bestellingen, de oudste eerst, met de gerechten en de aantallen. Het adres staat er niet bij, want dat heeft de keuken niet nodig. Met grote knoppen zet een kok een bestelling op **Begin met koken** en daarna op **Klaar**. Het scherm ververst zichzelf. Ook na sluitingstijd kan de keuken de laatste bestellingen gewoon afmaken.
 
 **Bezorger**
 De bezorger ziet de bestellingen die klaar zijn, met de naam en het adres van de klant, de gerechten en het bedrag dat de klant aan de deur betaalt. Met **Neem mee** wordt de bestelling van die bezorger, en met **Bezorgd** is hij afgerond. Alleen de bezorger die de bestelling meenam, kan hem op bezorgd zetten. Ook dit scherm ververst zichzelf.
@@ -44,6 +49,15 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - Schermen voor de keuken en de bezorger
 - Eigen foutpagina's in de stijl van de site, voor "geen toegang" en "niet gevonden"
 - Tests voor alle stappen van het bestellen en voor elke statusovergang, zonder echt internet
+
+## Wat is er in stap 3 gemaakt?
+
+- Openingstijden per weekdag, ook tot na middernacht
+- "Eén dag anders" voor één datum met andere tijden of dicht, met een reden
+- Feestdagen die vanzelf worden opgehaald, met per feestdag de keuze open of dicht
+- Op het menu, in de winkelmand en bij afrekenen zie je of de zaak open is, en wanneer hij weer opengaat
+- Bestellen kan alleen als de zaak open is, ook als iemand een oude pagina gebruikt
+- Tests met een vaste tijd, zodat ze altijd hetzelfde uitkomen, ook om 3 uur 's nachts
 
 ## Keuzes en waarom
 
@@ -72,9 +86,21 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - **Twee keer klikken geeft één bestelling.** Elke afrekenpagina krijgt een eigen uniek nummer. Komt hetzelfde nummer twee keer binnen, dan wordt er maar één bestelling gemaakt.
 - **Vanzelf verversen zonder JavaScript.** De schermen van de keuken en de bezorger en de statuspagina laden zichzelf elke 15 seconden opnieuw. Dat is simpel en werkt in elke browser.
 
+### Stap 3
+
+- **Alle regels op één plek.** Of de zaak open is, staat in één klasse. Zo zijn de regels overal hetzelfde: op het menu, bij afrekenen en bij het bestellen.
+- **Een vaste volgorde.** Eerst kijken we naar "Eén dag anders", dan naar een feestdag en pas dan naar de gewone tijden. Zo kan de eigenaar altijd één dag anders maken, ook op een feestdag.
+- **Altijd in Nederlandse tijd.** De server rekent met de tijd in Amsterdam. Zo klopt het ook als de server ergens anders staat, en ook als de klok naar zomertijd of wintertijd gaat.
+- **Open tot na middernacht.** Is de sluittijd vroeger dan de opentijd, bijvoorbeeld 16:00 tot 01:00, dan sluit de zaak de volgende nacht. Daarom kijken we ook altijd naar de dienst van gisteren: om half één 's nachts hoort die nog bij de avond ervoor. Precies op de sluittijd is de zaak dicht.
+- **Feestdagen in de eigen database.** We halen de feestdagen op bij Nager.Date en bewaren ze zelf. Is Nager.Date even onbereikbaar, dan werkt de site gewoon door. Een klant wacht nooit op deze koppeling: we halen alleen op als de eigenaar zijn scherm opent, of 's nachts automatisch.
+- **De keuze van de eigenaar blijft staan.** Halen we de feestdagen opnieuw op, dan komen er nieuwe bij en kan een naam worden bijgewerkt. Of de zaak open of dicht is, verandert nooit.
+- **Geen keuze is dicht.** Vergeet de eigenaar een feestdag, dan is het veiliger om dicht te zijn dan dat er bestellingen binnenkomen terwijl niemand werkt. Daarom staat er een waarschuwing op zijn scherm.
+- **Bij het bestellen nog een keer controleren.** Iemand kan de afrekenpagina om 21:58 openen en pas om 22:01 klikken. De server controleert daarom bij het bestellen opnieuw of de zaak open is. De winkelmand blijft dan bewaard.
+- **Bestellingen afmaken na sluitingstijd.** Alleen nieuwe bestellingen hangen af van de openingstijden. Wat al besteld is, kunnen de keuken en de bezorger gewoon afmaken.
+
 ## Meer lezen
 
-- [Het project starten](docs/starten.md): de commando's, de demo-accounts, de testadressen, wat je doet als het opzoeken van adressen niet werkt, en hoe je "wachtwoord vergeten" test
+- [Het project starten](docs/starten.md): de commando's, de demo-accounts, de testadressen, buiten de openingstijden testen, wat je doet als het opzoeken van adressen niet werkt, en hoe je "wachtwoord vergeten" test
 - [Datamodel](docs/datamodel.md): de tabellen en hoe ze met elkaar verbonden zijn
 
 ## Verantwoording
@@ -83,3 +109,4 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - Ik heb **AI als hulpmiddel** gebruikt, voor uitleg en bij het schrijven van code. Ik heb het project stap voor stap opgebouwd, keuzes gemaakt en het resultaat getest.
 - De **foto's van de gerechten zijn met AI gemaakt**. Het zijn geen foto's van een bestaand restaurant.
 - Adressen komen van de **PDOK Locatieserver** (open data van de overheid). Fietsafstanden komen van **OSRM met het fietsprofiel**, gemaakt met kaartdata van **OpenStreetMap**.
+- Feestdagen komen van **Nager.Date**.

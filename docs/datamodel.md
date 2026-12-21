@@ -1,6 +1,6 @@
 # Datamodel
 
-Dit zijn de tabellen van Bakkie Pasta na stap 2.
+Dit zijn de tabellen van Bakkie Pasta na stap 3.
 
 ```mermaid
 erDiagram
@@ -71,6 +71,31 @@ erDiagram
         integer quantity "aantal"
         timestamps created_at_updated_at
     }
+
+    OPENING_HOURS {
+        bigint id PK
+        integer weekday UK "1 = maandag ... 7 = zondag"
+        string opens_at "bv. 16:00, leeg = dicht"
+        string closes_at "bv. 22:00 of 01:00, leeg = dicht"
+        timestamps created_at_updated_at
+    }
+
+    SPECIAL_DAYS {
+        bigint id PK
+        string date UK "bv. 2026-12-24"
+        string opens_at "leeg = dicht"
+        string closes_at "leeg = dicht"
+        string reason "verplicht"
+        timestamps created_at_updated_at
+    }
+
+    HOLIDAYS {
+        bigint id PK
+        string date UK "bv. 2026-12-25"
+        string name "bv. Eerste Kerstdag"
+        boolean is_open "true = open, false = dicht, leeg = niet gekozen"
+        timestamps created_at_updated_at
+    }
 ```
 
 ## Uitleg in gewone taal
@@ -122,5 +147,19 @@ Eén rij per gerecht in een bestelling, met het aantal.
 - **Eén bestelling heeft één of meer regels.** Wordt een bestelling verwijderd, dan gaan de regels mee.
 - **Naam en prijs zijn een kopie** van het moment van bestellen (`dish_name` en `price_cents`). Verandert de eigenaar later de prijs, dan blijft de oude bestelling kloppen.
 - **`dish_id`** wijst nog naar het gerecht. Wordt het gerecht verwijderd, dan wordt `dish_id` leeg, maar dankzij de kopie weet je nog wat er besteld is.
+
+### Openingstijden: opening_hours, special_days en holidays
+Deze drie tabellen hebben geen relatie met de andere tabellen. Ze staan los, en alleen de klasse `OpeningHours` leest ze. Die kijkt per datum in deze volgorde:
+
+1. **special_days (Eén dag anders):** staat de datum hierin, dan gelden die tijden, of dicht. De reden is verplicht en de klant ziet hem.
+2. **holidays (feestdagen):** staat de datum hierin, dan telt de keuze van de eigenaar. `is_open = true` betekent open met de gewone tijden van die weekdag. `false` of leeg betekent dicht.
+3. **opening_hours (gewone tijden):** de tijden van die weekdag. Geen rij of lege tijden betekent dicht.
+
+Nog een paar regels:
+
+- **Tijden staan als tekst**, zoals `16:00`, en datums als `2026-12-24`. Daarmee rekent de klasse altijd in Nederlandse tijd.
+- **Is `closes_at` vroeger dan `opens_at`**, bijvoorbeeld 16:00 tot 01:00, dan sluit de zaak de volgende nacht.
+- **Elke datum en elke weekdag komt maar één keer voor** (`UK` in het diagram).
+- **Feestdagen worden opgehaald bij Nager.Date.** Bij opnieuw ophalen wordt alleen `name` bijgewerkt. `is_open` is de keuze van de eigenaar en blijft altijd staan.
 
 De tabellen van Laravel zelf (zoals `sessions`, `cache`, `jobs` en `password_reset_tokens`) staan niet in het diagram, omdat ze niet over het restaurant gaan.

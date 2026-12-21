@@ -4,6 +4,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourierController;
 use App\Http\Controllers\Eigenaar\DishController;
+use App\Http\Controllers\Eigenaar\OpeningHoursController;
 use App\Http\Controllers\Eigenaar\StaffController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\MenuController;
@@ -71,6 +72,20 @@ Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/medewerkers')->na
     Route::get('/', [StaffController::class, 'index'])->name('index');
     Route::get('/nieuw', [StaffController::class, 'create'])->name('create');
     Route::post('/', [StaffController::class, 'store'])->name('store');
+});
+
+// Openingstijden: alleen voor de eigenaar
+Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/openingstijden')->name('eigenaar.openingstijden.')->group(function () {
+    Route::get('/', [OpeningHoursController::class, 'index'])->name('index');
+    Route::put('/week', [OpeningHoursController::class, 'updateWeek'])->name('week');
+    // Eén dag anders
+    Route::post('/dagen', [OpeningHoursController::class, 'storeDay'])->name('days.store');
+    Route::get('/dagen/{specialDay}/bewerken', [OpeningHoursController::class, 'editDay'])->name('days.edit');
+    Route::put('/dagen/{specialDay}', [OpeningHoursController::class, 'updateDay'])->name('days.update');
+    Route::delete('/dagen/{specialDay}', [OpeningHoursController::class, 'destroyDay'])->name('days.destroy');
+    // Feestdagen
+    Route::patch('/feestdagen/{holiday}', [OpeningHoursController::class, 'setHoliday'])->name('holidays.set');
+    Route::post('/feestdagen/ophalen', [OpeningHoursController::class, 'refreshHolidays'])->name('holidays.refresh');
 });
 
 // Keuken: alleen voor de keuken

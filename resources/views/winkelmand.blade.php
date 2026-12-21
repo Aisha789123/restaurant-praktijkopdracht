@@ -7,6 +7,9 @@
     </section>
 
     <main class="max-w-3xl mx-auto px-4 py-10 space-y-6">
+        <!-- Open of dicht. De winkelmand werkt altijd, ook als we dicht zijn. -->
+        <x-opening-status />
+
         <!-- Gerechten die uit de winkelmand zijn gehaald, omdat ze uit staan of niet meer bestaan -->
         @foreach ($removed as $message)
             <p class="rounded-xl border-4 border-red-700 bg-red-100 px-4 py-3 font-bold">{{ $message }}</p>

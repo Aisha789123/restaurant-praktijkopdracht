@@ -7,6 +7,9 @@
     </section>
 
     <main class="max-w-3xl mx-auto px-4 py-10 space-y-6">
+        <!-- Open of dicht -->
+        <x-opening-status :status="$opening" />
+
         <!-- Stap 1: het adres -->
         <form id="adres-form" method="POST" action="{{ route('checkout.lookup') }}" data-preview-url="{{ route('checkout.preview') }}" data-checked-key="{{ $checkedKey }}"
             class="bg-white border-4 border-black rounded-2xl p-6 space-y-5">
@@ -142,12 +145,19 @@
                 <input type="hidden" form="adres-form" name="expected_total_cents" value="{{ $totalCents }}">
             @endif
 
+            @if (! $opening['open'])
+                <!-- Dicht: daarom staat Bestellen uit. De winkelmand blijft bewaard. -->
+                <p id="gesloten" class="rounded-xl border-4 border-red-700 bg-red-100 px-4 py-3 text-lg font-black">
+                    We zijn nu gesloten, dus bestellen kan nu niet. {{ $opening['text'] }}. Je winkelmand blijft bewaard.
+                </p>
+            @endif
+
             <!-- Opvallend geel vak: waarom Bestellen uit staat. De JavaScript toont het ook als het adres verandert. -->
             <p id="zoek-eerst" class="rounded-xl border-4 border-black bg-yellow-300 px-4 py-3 text-lg font-black {{ $address ? 'hidden' : '' }}">
                 Zoek eerst je adres, daarna kun je bestellen.
             </p>
 
-            <button id="bestellen" type="submit" form="adres-form" formaction="{{ route('checkout.order') }}" @disabled($totalCents === null)
+            <button id="bestellen" type="submit" form="adres-form" formaction="{{ route('checkout.order') }}" @disabled($totalCents === null || ! $opening['open'])
                 class="w-full rounded-full bg-green-700 text-white text-xl font-black uppercase px-8 py-4 hover:bg-green-600 disabled:opacity-40 disabled:hover:bg-green-700 disabled:cursor-not-allowed">
                 Bestellen
             </button>

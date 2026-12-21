@@ -30,7 +30,7 @@ Wat doen ze?
 | `cp .env.example .env`     | Maakt je eigen instellingenbestand.                              |
 | `php artisan key:generate` | Maakt een geheime sleutel voor de app.                           |
 | `php artisan migrate`      | Maakt de tabellen in de database (SQLite). Zegt Laravel dat het databasebestand nog niet bestaat, kies dan "yes". |
-| `php artisan db:seed`      | Zet het menu, de foto's en de demo-accounts in de database.      |
+| `php artisan db:seed`      | Zet het menu, de foto's, de demo-accounts en de openingstijden (elke dag 16:00 tot 22:00) in de database. Tijden die de eigenaar al heeft ingesteld, blijven staan. |
 | `php artisan storage:link` | Zorgt dat foto's die de eigenaar uploadt op de site te zien zijn.|
 | `npm run build`            | Maakt de CSS en JavaScript klaar.                                |
 
@@ -66,9 +66,39 @@ Een klantaccount maak je zelf via **Registreren**.
 
 Let op: als je opnieuw seedt, worden de wachtwoorden van deze demo-accounts teruggezet naar de wachtwoorden hierboven. Gebruik deze accounts alleen om te oefenen, niet op een echte website.
 
+## Feestdagen ophalen
+
+De feestdagen van dit en volgend jaar worden opgehaald bij Nager.Date. Dat gebeurt vanzelf als de eigenaar het scherm **Openingstijden** opent en ze ontbreken. Je kunt het ook zelf doen:
+
+```sh
+php artisan feestdagen:ophalen
+```
+
+Op een echte server staat dit elke nacht om 03:00 in de scheduler. Lokaal kun je de scheduler laten lopen met:
+
+```sh
+php artisan schedule:work
+```
+
+Opnieuw ophalen verandert nooit de keuze open of dicht van de eigenaar.
+
+## Testen buiten de openingstijden
+
+Bestellen kan alleen als de zaak open is. Standaard is dat elke dag van 16:00 tot 22:00. Wil je op een ander moment testen?
+
+1. Log in als eigenaar (`eigenaar@restaurant.test` / `demo-eigenaar`).
+2. Klik op **Openingstijden**.
+3. Kies bij **Eén dag anders** de datum van vandaag, vul 00:00 tot 23:59 in en geef een reden, bijvoorbeeld "Testen".
+4. Klik op **Dag toevoegen**. De zaak is nu de hele dag open.
+5. Klaar met testen? Klik bij die dag op **Weghalen**.
+
+Let op: is vandaag een feestdag zonder keuze, dan was de zaak dicht. Met "Eén dag anders" is hij dan toch open, want die gaat voor een feestdag.
+
+De automatische tests (`php artisan test`) hebben dit niet nodig: die zetten de tijd zelf vast op woensdag 16 december 2026, 18:00.
+
 ## Bestellen testen: vier adressen
 
-Log in als klant, leg iets in de winkelmand en klik op **Afrekenen**. Probeer dan deze adressen:
+Zorg dat de zaak open is (zie hierboven). Log in als klant, leg iets in de winkelmand en klik op **Afrekenen**. Probeer dan deze adressen:
 
 | Postcode | Huisnummer | Wat je ziet                                                    |
 |----------|------------|----------------------------------------------------------------|

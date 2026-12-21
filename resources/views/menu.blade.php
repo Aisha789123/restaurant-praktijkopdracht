@@ -4,6 +4,8 @@
         <div class="max-w-6xl mx-auto px-4 py-10 sm:py-14">
             <h1 class="text-5xl sm:text-7xl font-black uppercase leading-none">{{ config('app.name') }}</h1>
             <p class="mt-3 text-lg font-semibold">Kies je favoriet.</p>
+            <!-- Open of dicht, met de reden als die er is -->
+            <x-opening-status class="mt-4 max-w-md" />
         </div>
     </section>
 
@@ -60,6 +62,9 @@
         @if ($categories->every(fn ($category) => $category->dishes->isEmpty()))
             <p class="text-xl font-bold">Er staat nog niets op het menu.</p>
         @endif
+
+        <!-- De tijden van deze week, onderaan het menu -->
+        <x-opening-week class="max-w-md" />
     </main>
 
     {{-- Melding onderin beeld na "In winkelmand", zodat je hem ook ziet als je ver naar beneden bent gescrold --}}

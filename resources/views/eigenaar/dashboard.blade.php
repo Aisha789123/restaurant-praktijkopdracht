@@ -6,9 +6,26 @@
         </div>
     </section>
 
-    <main class="max-w-6xl mx-auto px-4 py-10">
-        <!-- Twee grote knoppen: onder elkaar op mobiel, naast elkaar op een groter scherm -->
-        <div class="grid gap-4 sm:grid-cols-2">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6">
+        <!-- Opvallende waarschuwing: feestdagen in de komende 30 dagen zonder keuze zijn dicht -->
+        @php($withoutChoice = \App\Services\OpeningHours::holidaysWithoutChoice(30))
+        @if ($withoutChoice->isNotEmpty())
+            <div role="alert" class="rounded-2xl border-4 border-red-700 bg-red-100 p-5 space-y-2">
+                <p class="text-xl font-black uppercase text-red-800">Let op: kies open of dicht</p>
+                <p class="font-semibold">Voor deze feestdagen heb je nog niets gekozen. Dan is de zaak die dag dicht.</p>
+                <ul class="list-disc list-inside font-bold">
+                    @foreach ($withoutChoice as $holiday)
+                        <li>{{ $holiday->name }}, {{ \Carbon\CarbonImmutable::parse($holiday->date)->locale('nl')->translatedFormat('l j F') }}</li>
+                    @endforeach
+                </ul>
+                <a href="{{ route('eigenaar.openingstijden.index') }}" class="inline-block rounded-full bg-red-700 text-white font-black px-5 py-2 hover:bg-red-600">
+                    Nu kiezen
+                </a>
+            </div>
+        @endif
+
+        <!-- Grote knoppen: onder elkaar op mobiel, naast elkaar op een groter scherm -->
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <a href="{{ route('eigenaar.gerechten.index') }}" class="block rounded-2xl border-4 border-black bg-green-700 text-white p-6 hover:bg-green-600">
                 <span class="block text-3xl font-black uppercase">Gerechten</span>
                 <span class="block mt-1 font-semibold">Menu aanpassen, gerechten aan of uit zetten</span>
@@ -16,6 +33,10 @@
             <a href="{{ route('eigenaar.medewerkers.index') }}" class="block rounded-2xl border-4 border-black bg-black text-yellow-400 p-6 hover:bg-gray-800">
                 <span class="block text-3xl font-black uppercase">Medewerkers</span>
                 <span class="block mt-1 font-semibold text-white">Accounts voor keuken en bezorgers</span>
+            </a>
+            <a href="{{ route('eigenaar.openingstijden.index') }}" class="block rounded-2xl border-4 border-black bg-white p-6 hover:bg-yellow-300">
+                <span class="block text-3xl font-black uppercase">Openingstijden</span>
+                <span class="block mt-1 font-semibold">Weektijden, één dag anders en feestdagen</span>
             </a>
         </div>
     </main>

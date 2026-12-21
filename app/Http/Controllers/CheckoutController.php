@@ -7,6 +7,7 @@ use App\Services\Cart;
 use App\Services\CheckedAddress;
 use App\Services\DeliveryException;
 use App\Services\DeliveryFee;
+use App\Services\OpeningHours;
 use App\Services\PdokAddressLookup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -43,6 +44,8 @@ class CheckoutController extends Controller
             // Nieuw nummer bij elke keer dat de pagina laadt. Twee keer klikken op Bestellen
             // stuurt hetzelfde nummer, zodat er maar één bestelling komt.
             'checkoutToken' => (string) Str::uuid(),
+            // Open of dicht: bij dicht staat Bestellen uit
+            'opening' => OpeningHours::status(),
         ]);
     }
 
