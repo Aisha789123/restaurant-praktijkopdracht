@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Het menu is openbaar: iedereen mag het zien, ook zonder inloggen
+Route::get('/', [MenuController::class, 'index'])->name('menu');
 
 Route::get('/dashboard', function () {
     // Kijk naar de rol en stuur door naar het juiste scherm
@@ -13,8 +13,8 @@ Route::get('/dashboard', function () {
         'eigenaar' => redirect()->route('eigenaar.dashboard'),
         'keuken' => redirect()->route('keuken.dashboard'),
         'bezorger' => redirect()->route('bezorger.dashboard'),
-        // Een klant (of een andere rol) ziet de gewone pagina
-        default => view('dashboard'),
+        // Een klant (of een andere rol) gaat naar het menu
+        default => redirect()->route('menu'),
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
 

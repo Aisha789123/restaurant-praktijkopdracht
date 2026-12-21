@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    // Het menu op / leest uit de database, dus die moet klaarstaan
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */
