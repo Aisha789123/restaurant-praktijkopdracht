@@ -40,8 +40,20 @@
                                     </span>
                                 </div>
 
-                                <!-- Knop voor de winkelmand: alleen voor gasten en klanten -->
-                                @if (\App\Services\Cart::canUse())
+                                <!-- Valt er een ingrediënt weg? Bijvoorbeeld "Pasta Carbonara, room uitverkocht" -->
+                                @if ($stock[$dish->id]['missing'] !== [] && ! $stock[$dish->id]['sold_out'])
+                                    <p class="mx-4 mb-3 rounded-xl bg-yellow-300 px-3 py-2 text-sm font-bold">
+                                        {{ $dish->name }}, {{ implode(', ', $stock[$dish->id]['missing']) }} uitverkocht
+                                    </p>
+                                @endif
+
+                                @if ($stock[$dish->id]['sold_out'])
+                                    <!-- Uitverkocht: geen knop, je kunt het niet bestellen -->
+                                    <p class="mx-4 mb-4 mt-auto rounded-full bg-gray-300 text-center font-black uppercase px-4 py-3">
+                                        Uitverkocht
+                                    </p>
+                                @elseif (\App\Services\Cart::canUse())
+                                    <!-- Knop voor de winkelmand: alleen voor gasten en klanten -->
                                     <!-- mt-auto: de knop staat altijd onderaan, ook als de naam twee regels is -->
                                     <form method="POST" action="{{ route('cart.add') }}" class="px-4 pb-4 mt-auto">
                                         @csrf

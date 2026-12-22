@@ -15,16 +15,22 @@ Sinds stap 2 kan een klant ook bestellen:
 
 Sinds stap 3 ziet iedereen op het menu, in de winkelmand en bij afrekenen of de zaak open is, bijvoorbeeld "Nu open tot 22:00" of "Gesloten, morgen open om 16:00". Onderaan het menu staan de tijden van deze week. Is de zaak dicht, dan kun je wel alvast iets in je winkelmand leggen, maar nog niet bestellen.
 
+Sinds stap 4 ziet de klant ook wat er op is. Staat er bij een gerecht **Uitverkocht**, dan kun je het niet bestellen. Is alleen een los ingrediënt op, bijvoorbeeld de room, dan staat er "Pasta Carbonara, Room uitverkocht". Je kunt het gerecht dan wel bestellen, maar zonder room. Annuleert het restaurant een bestelling, dan zie je dat op je statuspagina.
+
 **Eigenaar**
-De eigenaar heeft een eigen scherm met drie knoppen:
+De eigenaar heeft een eigen scherm met vijf knoppen:
 - **Gerechten:** gerechten toevoegen en aanpassen (groep, naam, prijs en foto), en met één knop aan- of uitzetten.
 - **Medewerkers:** accounts maken voor de keuken en de bezorgers.
 - **Openingstijden:** per weekdag een open- en sluittijd, of dicht. Met **Eén dag anders** kies je voor één datum andere tijden of dicht, met een reden. Bij elke **feestdag** kies je open of dicht.
+- **Voorraad:** alle ingrediënten met hoeveel er nog is. Wat op of bijna op is, staat bovenaan in een opvallende kleur. Met **Levering** tel je er iets bij op. Een nieuw ingrediënt voeg je toe met de streepjescode: typ het nummer of scan het met de camera, dan vult de site de naam zelf in.
+- **Bestellingen:** de bestellingen die nog bezig zijn, met een knop om te annuleren.
+
+Bij elk gerecht stelt de eigenaar het **recept** in: welke ingrediënten erin zitten en hoeveel per portie. Per ingrediënt kiest hij wat er gebeurt als het op is: is het hele gerecht uitverkocht, of gaat alleen dat ingrediënt eruit?
 
 Heeft de eigenaar bij een feestdag in de komende 30 dagen nog niets gekozen, dan staat er een opvallende waarschuwing op zijn scherm.
 
 **Keuken**
-De keuken ziet de nieuwe bestellingen, de oudste eerst, met de gerechten en de aantallen. Het adres staat er niet bij, want dat heeft de keuken niet nodig. Met grote knoppen zet een kok een bestelling op **Begin met koken** en daarna op **Klaar**. Het scherm ververst zichzelf. Ook na sluitingstijd kan de keuken de laatste bestellingen gewoon afmaken.
+De keuken ziet de nieuwe bestellingen, de oudste eerst, met de gerechten en de aantallen. Het adres staat er niet bij, want dat heeft de keuken niet nodig. Met grote knoppen zet een kok een bestelling op **Begin met koken** en daarna op **Klaar**. Het scherm ververst zichzelf. Ook na sluitingstijd kan de keuken de laatste bestellingen gewoon afmaken. Ontbreekt er een ingrediënt, dan staat er bijvoorbeeld "zonder room". Annuleert de eigenaar een bestelling, dan zien de keuken en de bezorger dat meteen.
 
 **Bezorger**
 De bezorger ziet de bestellingen die klaar zijn, met de naam en het adres van de klant, de gerechten en het bedrag dat de klant aan de deur betaalt. Met **Neem mee** wordt de bestelling van die bezorger, en met **Bezorgd** is hij afgerond. Alleen de bezorger die de bestelling meenam, kan hem op bezorgd zetten. Ook dit scherm ververst zichzelf.
@@ -58,6 +64,15 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - Op het menu, in de winkelmand en bij afrekenen zie je of de zaak open is, en wanneer hij weer opengaat
 - Bestellen kan alleen als de zaak open is, ook als iemand een oude pagina gebruikt
 - Tests met een vaste tijd, zodat ze altijd hetzelfde uitkomen, ook om 3 uur 's nachts
+
+## Wat is er in stap 4 gemaakt?
+
+- Ingrediënten met voorraad, een grens voor "bijna op" en leveringen
+- Een recept per gerecht, met per ingrediënt de keuze wat er gebeurt als het op is
+- Een nieuw ingrediënt toevoegen met de streepjescode, getypt of gescand met de camera
+- "Uitverkocht" en "zonder ..." voor de klant, de keuken en de bezorger
+- De voorraad gaat er vanzelf af als een bestelling bezorgd is
+- De eigenaar kan een bestelling annuleren
 
 ## Keuzes en waarom
 
@@ -98,9 +113,21 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - **Bij het bestellen nog een keer controleren.** Iemand kan de afrekenpagina om 21:58 openen en pas om 22:01 klikken. De server controleert daarom bij het bestellen opnieuw of de zaak open is. De winkelmand blijft dan bewaard.
 - **Bestellingen afmaken na sluitingstijd.** Alleen nieuwe bestellingen hangen af van de openingstijden. Wat al besteld is, kunnen de keuken en de bezorger gewoon afmaken.
 
+### Stap 4
+
+- **De voorraad gaat er pas af bij bezorgen.** Pas als het eten bij de klant is, is het echt gebruikt. Dat gebeurt in één keer samen met de status "Bezorgd": lukt het een niet, dan gebeurt het ander ook niet. Bij elke bestelling bewaren we wanneer de voorraad eraf ging, zodat het nooit twee keer gebeurt.
+- **Open bestellingen tellen mee.** Wat de keuken nog moet koken of de bezorger nog onderweg heeft, staat nog in de voorraad, maar is al "bezet". Daarom rekenen we met wat er écht vrij is. Zo bestellen twee klanten nooit samen de laatste portie.
+- **Bij het bestellen nog een keer controleren.** De server rekent bij het bestellen opnieuw uit of er genoeg is voor alle aantallen samen. Twee gerechten kunnen hetzelfde ingrediënt gebruiken, zoals spaghetti in drie pastagerechten.
+- **Kiezen wat er gebeurt als iets op is.** Zonder spaghetti geen pasta, maar zonder een beetje kaas kan het gerecht nog prima. Daarom kiest de eigenaar per ingrediënt: hele gerecht uitverkocht, of alleen dit ingrediënt eruit. Kiest hij niets, dan is het hele gerecht uitverkocht. Dat is het veiligst.
+- **Het recept wordt bij de bestelling bewaard.** Net als naam en prijs bewaren we ook welke ingrediënten erin zitten en welke ontbreken. Zo ziet de keuken "zonder room", en gaat een ontbrekend ingrediënt er bij bezorgen niet af. Ook als de eigenaar het recept later aanpast.
+- **Annuleren verandert de voorraad niet.** De voorraad gaat er pas bij bezorgen af. Een geannuleerde bestelling is nooit bezorgd, dus er gaat niets af en er hoeft ook niets terug.
+- **De streepjescode eerst zelf controleren.** Het laatste cijfer van een streepjescode is een controlecijfer. Klopt het niet, dan is er een cijfer verkeerd getypt of gescand. Dat zien we meteen, zonder Open Food Facts iets te vragen.
+- **Scannen met de browser zelf.** Sommige browsers kunnen zelf streepjescodes lezen (de BarcodeDetector). Daar is geen extra pakket voor nodig. Kan de browser het niet, dan zie je de scanknop niet en typ je het nummer.
+- **Open Food Facts netjes gebruiken.** Open Food Facts is gratis en wordt door vrijwilligers gemaakt. Ze vragen elke app om zich voor te stellen met een eigen naam (User-Agent). Dat doen we, en we vragen alleen de velden die we nodig hebben.
+
 ## Meer lezen
 
-- [Het project starten](docs/starten.md): de commando's, de demo-accounts, de testadressen, buiten de openingstijden testen, wat je doet als het opzoeken van adressen niet werkt, en hoe je "wachtwoord vergeten" test
+- [Het project starten](docs/starten.md): de commando's, de demo-accounts, de testadressen, buiten de openingstijden testen, streepjescodes testen, wat je doet als het opzoeken van adressen niet werkt, en hoe je "wachtwoord vergeten" test
 - [Datamodel](docs/datamodel.md): de tabellen en hoe ze met elkaar verbonden zijn
 
 ## Verantwoording
@@ -110,3 +137,4 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - De **foto's van de gerechten zijn met AI gemaakt**. Het zijn geen foto's van een bestaand restaurant.
 - Adressen komen van de **PDOK Locatieserver** (open data van de overheid). Fietsafstanden komen van **OSRM met het fietsprofiel**, gemaakt met kaartdata van **OpenStreetMap**.
 - Feestdagen komen van **Nager.Date**.
+- Productnamen bij streepjescodes komen van **Open Food Facts** (open data, gemaakt door vrijwilligers).

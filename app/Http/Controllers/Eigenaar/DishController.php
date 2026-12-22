@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Eigenaar;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Dish;
+use App\Models\Ingredient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -63,8 +64,10 @@ class DishController extends Controller
     public function edit(Dish $dish)
     {
         return view('eigenaar.gerechten.edit', [
-            'dish' => $dish,
+            'dish' => $dish->load('ingredients'),
             'categories' => Category::orderBy('id')->get(),
+            // Voor het recept: alle ingrediënten om uit te kiezen
+            'ingredients' => Ingredient::orderBy('name')->get(),
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Services\Cart;
 use App\Services\CheckedAddress;
 use App\Services\OpeningHours;
+use App\Services\Stock;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,14 @@ class OrderController extends Controller
         try {
             // Alles of niets: de bestelling en alle regels samen opslaan
             $order = DB::transaction(function () use ($user, $address, $summary, $totalCents, $data) {
+                // Is er genoeg voorraad voor alle aantallen? Open bestellingen tellen mee.
+                // We controleren binnen de transactie, vlak voor het opslaan.
+                $stock = Stock::forCart($summary['lines']);
+                if ($stock['errors'] !== []) {
+                    // Geen bestelling: we geven de meldingen terug in plaats van een bestelling
+                    return $stock['errors'];
+                }
+
                 $order = new Order;
                 $order->user_id = $user->id;
                 $order->customer_name = $user->name;
@@ -97,6 +106,8 @@ class OrderController extends Controller
                         'dish_name' => $line['dish']->name,
                         'price_cents' => $line['dish']->price_cents,
                         'quantity' => $line['quantity'],
+                        // Kopie van het recept, met welke ingrediënten er niet bij zitten
+                        'ingredients' => Stock::snapshot($line['dish'], $stock['missing'][$line['dish']->id] ?? []),
                     ]);
                 }
 
@@ -105,6 +116,11 @@ class OrderController extends Controller
         } catch (UniqueConstraintViolationException) {
             // Twee klikken tegelijk: de andere was net eerder. Toon die bestelling.
             $order = $this->findByToken($data['checkout_token'], $user->id) ?? abort(409);
+        }
+
+        // Te weinig voorraad? Dan niets besteld en een duidelijke melding
+        if (is_array($order)) {
+            return $this->backToCheckout(implode(' ', $order).' Pas je winkelmand aan.');
         }
 
         // Klaar: winkelmand en adres leegmaken

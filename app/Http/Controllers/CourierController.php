@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\Stock;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CourierController extends Controller
 {
@@ -21,7 +23,15 @@ class CourierController extends Controller
             ->oldest('id')
             ->get();
 
-        return view('bezorger.dashboard', ['orders' => $orders]);
+        // Net geannuleerd (laatste uur), terwijl hij klaar stond of ik hem had meegenomen
+        $cancelled = Order::where('status', Order::CANCELLED)
+            ->whereNotNull('ready_at')
+            ->where(fn ($query) => $query->whereNull('courier_id')->orWhere('courier_id', $request->user()->id))
+            ->where('cancelled_at', '>=', now()->subHour())
+            ->latest('cancelled_at')
+            ->get();
+
+        return view('bezorger.dashboard', ['orders' => $orders, 'cancelled' => $cancelled]);
     }
 
     /**
@@ -50,10 +60,20 @@ class CourierController extends Controller
             return $this->error('Alleen de bezorger die deze bestelling meenam, kan hem op bezorgd zetten.');
         }
 
-        // De extra voorwaarde courier_id zit ook in de update zelf, voor de zekerheid
-        $done = $order->moveStatus('onderweg', 'bezorgd', [
-            'delivered_at' => now(),
-        ], ['courier_id' => $request->user()->id]);
+        // Status en voorraad in één transactie: lukt het een niet, dan gebeurt het ander ook niet
+        $done = DB::transaction(function () use ($request, $order) {
+            // De extra voorwaarde courier_id zit ook in de update zelf, voor de zekerheid
+            $done = $order->moveStatus('onderweg', 'bezorgd', [
+                'delivered_at' => now(),
+            ], ['courier_id' => $request->user()->id]);
+
+            // Bezorgd: nu pas gaat de voorraad eraf (maar één keer)
+            if ($done) {
+                Stock::deduct($order);
+            }
+
+            return $done;
+        });
 
         if (! $done) {
             return $this->error("Dat lukte niet: bestelling #{$order->id} heeft nu de status \"{$order->statusLabel()}\".");

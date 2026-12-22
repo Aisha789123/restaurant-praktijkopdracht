@@ -1,6 +1,6 @@
 # Datamodel
 
-Dit zijn de tabellen van Bakkie Pasta na stap 3.
+Dit zijn de tabellen van Bakkie Pasta na stap 4.
 
 ```mermaid
 erDiagram
@@ -11,6 +11,9 @@ erDiagram
     USERS |o--o{ ORDERS : "bezorgt (courier_id)"
     ORDERS ||--|{ ORDER_ITEMS : "bevat"
     DISHES |o--o{ ORDER_ITEMS : "kopie van"
+    DISHES ||--o{ DISH_INGREDIENT : "recept"
+    INGREDIENTS ||--o{ DISH_INGREDIENT : "zit in"
+    USERS |o--o{ ORDERS : "annuleert (cancelled_by_id)"
 
     USERS {
         bigint id PK
@@ -59,6 +62,9 @@ erDiagram
         timestamp ready_at
         timestamp picked_up_at
         timestamp delivered_at
+        timestamp stock_deducted_at "wanneer de voorraad eraf ging"
+        timestamp cancelled_at "wanneer geannuleerd"
+        bigint cancelled_by_id FK "wie annuleerde"
         timestamps created_at_updated_at "created_at = besteltijd"
     }
 
@@ -69,6 +75,26 @@ erDiagram
         string dish_name "kopie van de naam"
         integer price_cents "kopie van de prijs"
         integer quantity "aantal"
+        json ingredients "kopie van het recept, met wat ontbrak"
+        timestamps created_at_updated_at
+    }
+
+    INGREDIENTS {
+        bigint id PK
+        string name
+        string barcode UK "streepjescode, mag leeg"
+        string unit "stuks, gram of ml"
+        integer stock "voorraad, nooit onder 0"
+        integer low_stock_threshold "bijna op bij"
+        timestamps created_at_updated_at
+    }
+
+    DISH_INGREDIENT {
+        bigint id PK
+        bigint dish_id FK
+        bigint ingredient_id FK
+        integer quantity "per portie"
+        string when_out "gerecht of ingredient, standaard gerecht"
         timestamps created_at_updated_at
     }
 
@@ -147,6 +173,28 @@ Eén rij per gerecht in een bestelling, met het aantal.
 - **Eén bestelling heeft één of meer regels.** Wordt een bestelling verwijderd, dan gaan de regels mee.
 - **Naam en prijs zijn een kopie** van het moment van bestellen (`dish_name` en `price_cents`). Verandert de eigenaar later de prijs, dan blijft de oude bestelling kloppen.
 - **`dish_id`** wijst nog naar het gerecht. Wordt het gerecht verwijderd, dan wordt `dish_id` leeg, maar dankzij de kopie weet je nog wat er besteld is.
+
+### Ingredients (ingrediënten)
+Alles wat in de gerechten gaat, met de voorraad in hele getallen: stuks, gram of ml.
+
+- **`stock`** is wat er in de keuken staat. Dit getal gaat nooit onder 0.
+- **`low_stock_threshold`** is de grens voor "bijna op". Is `stock` gelijk aan of lager dan deze grens, dan kleurt het ingrediënt geel op de pagina Voorraad. Bij 0 is het rood.
+- **`barcode`** is de streepjescode. Die mag leeg zijn, maar elke code mag maar één keer voorkomen.
+
+### Dish_ingredient (het recept)
+Dit is een **koppeltabel** tussen gerechten en ingrediënten. Een gerecht heeft veel ingrediënten, en een ingrediënt zit in veel gerechten. In Laravel heet dat `belongsToMany`.
+
+- **`quantity`** is hoeveel er per portie in gaat, in de eenheid van het ingrediënt.
+- **`when_out`** zegt wat er gebeurt als er minder is dan één portie:
+  - `gerecht` (standaard): het hele gerecht is uitverkocht.
+  - `ingredient`: alleen dit ingrediënt gaat eruit, en de klant kan het gerecht toch bestellen.
+- Elk ingrediënt komt maar één keer voor per gerecht.
+
+### Voorraad en bestellingen
+- **Wat is er vrij?** De voorraad gaat er pas af als een bestelling bezorgd is. Daarom rekent de klasse `Stock` zo: beschikbaar = `stock` min wat de open bestellingen nog nodig hebben. Open bestellingen zijn ontvangen, in de keuken, klaar en onderweg.
+- **`order_items.ingredients`** is een kopie van het recept op het moment van bestellen. Daarin staat per ingrediënt het id, de naam, de hoeveelheid per portie en `missing` (ontbrak het?). Bij bezorgen gaat alles eraf wat niet ontbrak, keer het aantal.
+- **`orders.stock_deducted_at`** zorgt dat de voorraad er maar één keer af gaat.
+- **De status `geannuleerd`** staat buiten de vaste volgorde. Alleen een open bestelling kan geannuleerd worden. De voorraad verandert dan niet, en de bestelling telt niet meer mee als "bezet".
 
 ### Openingstijden: opening_hours, special_days en holidays
 Deze drie tabellen hebben geen relatie met de andere tabellen. Ze staan los, en alleen de klasse `OpeningHours` leest ze. Die kijkt per datum in deze volgorde:

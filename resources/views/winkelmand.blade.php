@@ -36,6 +36,15 @@
                 </a>
             </div>
         @else
+            @if ($stock['errors'] !== [])
+                <!-- Te weinig voorraad: dit moet de klant eerst aanpassen -->
+                <div class="rounded-xl border-4 border-red-700 bg-red-100 px-4 py-3 font-bold space-y-1">
+                    @foreach ($stock['errors'] as $message)
+                        <p>{{ $message }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             <ul class="space-y-3">
                 @foreach ($lines as $line)
                     @php
@@ -57,6 +66,10 @@
                             <div class="flex-1 min-w-0">
                                 <p class="text-lg font-extrabold">{{ $dish->name }}</p>
                                 <p class="font-semibold">{{ $dish->formattedPrice() }} per stuk</p>
+                                <!-- Ingrediënten die op zijn, vallen weg -->
+                                @if (! empty($stock['missing_names'][$dish->id]))
+                                    <p class="text-sm font-bold text-red-700">zonder {{ implode(', ', $stock['missing_names'][$dish->id]) }}</p>
+                                @endif
                             </div>
 
                             <!-- Prijs van deze regel: prijs keer aantal -->

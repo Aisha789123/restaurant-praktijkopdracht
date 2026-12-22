@@ -74,7 +74,13 @@
             <ul class="space-y-1">
                 @foreach ($lines as $line)
                     <li class="flex justify-between gap-3">
-                        <span>{{ $line['quantity'] }} × {{ $line['dish']->name }}</span>
+                        <span>
+                            {{ $line['quantity'] }} × {{ $line['dish']->name }}
+                            <!-- Ingrediënten die op zijn, vallen weg -->
+                            @if (! empty($stock['missing_names'][$line['dish']->id]))
+                                <span class="block text-sm font-bold text-red-700">zonder {{ implode(', ', $stock['missing_names'][$line['dish']->id]) }}</span>
+                            @endif
+                        </span>
                         <span class="shrink-0 font-semibold">{{ \App\Models\Dish::formatCents($line['subtotal_cents']) }}</span>
                     </li>
                 @endforeach
@@ -152,12 +158,22 @@
                 </p>
             @endif
 
+            @if ($stock['errors'] !== [])
+                <!-- Te weinig voorraad: daarom staat Bestellen uit -->
+                <div id="voorraad" class="rounded-xl border-4 border-red-700 bg-red-100 px-4 py-3 font-bold space-y-1">
+                    @foreach ($stock['errors'] as $message)
+                        <p>{{ $message }}</p>
+                    @endforeach
+                    <a href="{{ route('cart.index') }}" class="inline-block underline">Pas je winkelmand aan</a>
+                </div>
+            @endif
+
             <!-- Opvallend geel vak: waarom Bestellen uit staat. De JavaScript toont het ook als het adres verandert. -->
             <p id="zoek-eerst" class="rounded-xl border-4 border-black bg-yellow-300 px-4 py-3 text-lg font-black {{ $address ? 'hidden' : '' }}">
                 Zoek eerst je adres, daarna kun je bestellen.
             </p>
 
-            <button id="bestellen" type="submit" form="adres-form" formaction="{{ route('checkout.order') }}" @disabled($totalCents === null || ! $opening['open'])
+            <button id="bestellen" type="submit" form="adres-form" formaction="{{ route('checkout.order') }}" @disabled($totalCents === null || ! $opening['open'] || $stock['errors'] !== [])
                 class="w-full rounded-full bg-green-700 text-white text-xl font-black uppercase px-8 py-4 hover:bg-green-600 disabled:opacity-40 disabled:hover:bg-green-700 disabled:cursor-not-allowed">
                 Bestellen
             </button>

@@ -5,7 +5,10 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourierController;
 use App\Http\Controllers\Eigenaar\DishController;
 use App\Http\Controllers\Eigenaar\OpeningHoursController;
+use App\Http\Controllers\Eigenaar\OrderManagementController;
+use App\Http\Controllers\Eigenaar\RecipeController;
 use App\Http\Controllers\Eigenaar\StaffController;
+use App\Http\Controllers\Eigenaar\StockController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
@@ -65,6 +68,25 @@ Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/gerechten')->name
     Route::put('/{dish}', [DishController::class, 'update'])->name('update');
     // Eén knop om een gerecht aan of uit te zetten
     Route::patch('/{dish}/aan-uit', [DishController::class, 'toggle'])->name('toggle');
+    // Het recept: ingrediënten van een gerecht
+    Route::post('/{dish}/ingredienten', [RecipeController::class, 'store'])->name('ingredients.store');
+    Route::put('/{dish}/ingredienten/{ingredient}', [RecipeController::class, 'update'])->name('ingredients.update');
+    Route::delete('/{dish}/ingredienten/{ingredient}', [RecipeController::class, 'destroy'])->name('ingredients.destroy');
+});
+
+// Voorraad: alleen voor de eigenaar
+Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/voorraad')->name('eigenaar.voorraad.')->group(function () {
+    Route::get('/', [StockController::class, 'index'])->name('index');
+    // Met ?streepjescode=... zoekt de server het product op
+    Route::get('/nieuw', [StockController::class, 'create'])->middleware('throttle:30,1')->name('create');
+    Route::post('/', [StockController::class, 'store'])->name('store');
+    Route::post('/{ingredient}/levering', [StockController::class, 'delivery'])->name('delivery');
+});
+
+// Bestellingen beheren (annuleren): alleen voor de eigenaar
+Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/bestellingen')->name('eigenaar.bestellingen.')->group(function () {
+    Route::get('/', [OrderManagementController::class, 'index'])->name('index');
+    Route::patch('/{order}/annuleren', [OrderManagementController::class, 'cancel'])->name('cancel');
 });
 
 // Medewerkers beheren: alleen voor de eigenaar

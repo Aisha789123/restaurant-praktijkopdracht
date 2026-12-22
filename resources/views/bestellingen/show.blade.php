@@ -1,5 +1,5 @@
 {{-- Vanzelf verversen elke 15 seconden, tot de bestelling bezorgd is --}}
-<x-site-layout title="Bestelling #{{ $order->id }}" :refresh="$order->status === 'bezorgd' ? null : 15">
+<x-site-layout title="Bestelling #{{ $order->id }}" :refresh="in_array($order->status, ['bezorgd', 'geannuleerd']) ? null : 15">
     <section class="bg-yellow-400 border-b-8 border-black">
         <div class="max-w-3xl mx-auto px-4 py-8">
             <a href="{{ route('orders.index') }}" class="font-bold underline">← Mijn bestellingen</a>
@@ -16,9 +16,9 @@
         <!-- De status, groot en duidelijk -->
         <div class="bg-white border-4 border-black rounded-2xl p-6 space-y-4">
             <p class="text-sm font-bold uppercase">Status</p>
-            <p class="text-3xl sm:text-4xl font-black uppercase text-green-800">{{ $order->statusLabel() }}</p>
+            <p class="text-3xl sm:text-4xl font-black uppercase {{ $order->isCancelled() ? 'text-red-700' : 'text-green-800' }}">{{ $order->statusLabel() }}</p>
             <x-order-status :order="$order" />
-            @if ($order->status !== 'bezorgd')
+            @if (! in_array($order->status, ['bezorgd', 'geannuleerd']))
                 <p class="text-sm font-semibold">Deze pagina ververst zichzelf elke 15 seconden.</p>
             @endif
         </div>
@@ -30,7 +30,12 @@
             <ul class="space-y-1">
                 @foreach ($order->items as $item)
                     <li class="flex justify-between gap-3">
-                        <span>{{ $item->quantity }} × {{ $item->dish_name }}</span>
+                        <span>
+                            {{ $item->quantity }} × {{ $item->dish_name }}
+                            @if ($item->missingIngredients() !== [])
+                                <span class="block text-sm font-bold text-red-700">zonder {{ implode(', ', $item->missingIngredients()) }}</span>
+                            @endif
+                        </span>
                         <span class="shrink-0 font-semibold">{{ \App\Models\Dish::formatCents($item->subtotalCents()) }}</span>
                     </li>
                 @endforeach

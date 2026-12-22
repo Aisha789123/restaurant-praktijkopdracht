@@ -38,6 +38,14 @@
                 <span class="block text-3xl font-black uppercase">Openingstijden</span>
                 <span class="block mt-1 font-semibold">Weektijden, één dag anders en feestdagen</span>
             </a>
+            <a href="{{ route('eigenaar.voorraad.index') }}" class="block rounded-2xl border-4 border-black bg-yellow-400 p-6 hover:bg-yellow-300">
+                <span class="block text-3xl font-black uppercase">Voorraad</span>
+                <span class="block mt-1 font-semibold">Ingrediënten, leveringen en streepjescodes</span>
+            </a>
+            <a href="{{ route('eigenaar.bestellingen.index') }}" class="block rounded-2xl border-4 border-black bg-white p-6 hover:bg-yellow-300">
+                <span class="block text-3xl font-black uppercase">Bestellingen</span>
+                <span class="block mt-1 font-semibold">Open bestellingen bekijken en annuleren</span>
+            </a>
         </div>
     </main>
 </x-site-layout>

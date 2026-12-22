@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Dish;
 use App\Services\Cart;
+use App\Services\Stock;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +23,8 @@ class CartController extends Controller
             // Ook meldingen die het afrekenen heeft doorgestuurd
             'removed' => array_merge($summary['removed'], session('removed', [])),
             'totalCents' => $summary['total_cents'],
+            // Uitverkocht of ingrediënten die wegvallen
+            'stock' => Stock::forCart($summary['lines']),
         ]);
     }
 
@@ -38,6 +41,12 @@ class CartController extends Controller
         ]);
 
         $dish = Dish::find($data['dish_id']);
+
+        // Uitverkocht? Dan niet in de winkelmand
+        if (Stock::forDish($dish)['sold_out']) {
+            return redirect()->to(route('menu').'#gerecht-'.$dish->id)
+                ->withErrors(['dish_id' => $dish->name.' is uitverkocht.']);
+        }
 
         // Zit het maximum er al in? Dan niets toevoegen en dat melden
         if ((Cart::items()[$dish->id] ?? 0) >= Cart::MAX) {

@@ -1,6 +1,12 @@
 {{-- De statusbalk: vijf stappen, de stappen die al gebeurd zijn worden groen --}}
 @props(['order'])
 
+@if ($order->isCancelled())
+    <!-- Geannuleerd: geen balk, maar een duidelijke rode melding -->
+    <p class="rounded-xl border-4 border-red-700 bg-red-100 px-4 py-3 font-bold">
+        Deze bestelling is geannuleerd door het restaurant. Je hoeft niets te betalen.
+    </p>
+@else
 <ol class="grid grid-cols-5 gap-1" aria-label="Status van je bestelling">
     @foreach (\App\Models\Order::STATUSES as $status => $label)
         @php
@@ -19,3 +25,4 @@
         </li>
     @endforeach
 </ol>
+@endif

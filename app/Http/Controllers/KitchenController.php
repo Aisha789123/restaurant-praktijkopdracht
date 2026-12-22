@@ -19,7 +19,15 @@ class KitchenController extends Controller
             ->oldest('id')
             ->get();
 
-        return view('keuken.dashboard', ['orders' => $orders]);
+        // Net geannuleerd (laatste uur) en nog niet klaar: zodat de keuken stopt met koken
+        $cancelled = Order::with('items')
+            ->where('status', Order::CANCELLED)
+            ->whereNull('ready_at')
+            ->where('cancelled_at', '>=', now()->subHour())
+            ->latest('cancelled_at')
+            ->get();
+
+        return view('keuken.dashboard', ['orders' => $orders, 'cancelled' => $cancelled]);
     }
 
     /**

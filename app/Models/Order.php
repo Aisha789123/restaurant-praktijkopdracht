@@ -20,6 +20,12 @@ class Order extends Model
         'bezorgd' => 'Bezorgd',
     ];
 
+    // Geannuleerd door de eigenaar. Dit staat buiten de vaste volgorde.
+    public const CANCELLED = 'geannuleerd';
+
+    // Bestellingen die nog bezig zijn: hun ingrediënten gaan er nog af
+    public const OPEN_STATUSES = ['ontvangen', 'in_de_keuken', 'klaar', 'onderweg'];
+
     /**
      * Zet de tijden om naar datums.
      *
@@ -32,6 +38,8 @@ class Order extends Model
             'ready_at' => 'datetime',
             'picked_up_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'stock_deducted_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -72,15 +80,46 @@ class Order extends Model
      */
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status];
+        return self::STATUSES[$this->status] ?? 'Geannuleerd';
     }
 
     /**
      * Op welke plek in de volgorde staat de status? Ontvangen is 0, bezorgd is 4.
+     * Een geannuleerde bestelling staat niet in de volgorde: -1.
      */
     public function statusIndex(): int
     {
-        return array_search($this->status, array_keys(self::STATUSES));
+        $index = array_search($this->status, array_keys(self::STATUSES));
+
+        return $index === false ? -1 : $index;
+    }
+
+    /**
+     * Is de bestelling geannuleerd?
+     */
+    public function isCancelled(): bool
+    {
+        return $this->status === self::CANCELLED;
+    }
+
+    /**
+     * Annuleren door de eigenaar. Lukt alleen als de bestelling nog niet bezorgd of geannuleerd is.
+     * Net als moveStatus in één update, zodat het niet botst met een medewerker die tegelijk klikt.
+     */
+    public function cancel(User $by): bool
+    {
+        $updated = static::whereKey($this->id)
+            ->whereIn('status', self::OPEN_STATUSES)
+            ->update([
+                'status' => self::CANCELLED,
+                'cancelled_at' => now(),
+                'cancelled_by_id' => $by->id,
+                'updated_at' => now(),
+            ]);
+
+        $this->refresh();
+
+        return $updated === 1;
     }
 
     /**

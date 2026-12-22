@@ -30,7 +30,7 @@ Wat doen ze?
 | `cp .env.example .env`     | Maakt je eigen instellingenbestand.                              |
 | `php artisan key:generate` | Maakt een geheime sleutel voor de app.                           |
 | `php artisan migrate`      | Maakt de tabellen in de database (SQLite). Zegt Laravel dat het databasebestand nog niet bestaat, kies dan "yes". |
-| `php artisan db:seed`      | Zet het menu, de foto's, de demo-accounts en de openingstijden (elke dag 16:00 tot 22:00) in de database. Tijden die de eigenaar al heeft ingesteld, blijven staan. |
+| `php artisan db:seed`      | Zet het menu, de foto's, de demo-accounts, de openingstijden (elke dag 16:00 tot 22:00), de ingrediënten met voorraad en de recepten in de database. Wat de eigenaar al heeft ingesteld, blijft staan. |
 | `php artisan storage:link` | Zorgt dat foto's die de eigenaar uploadt op de site te zien zijn.|
 | `npm run build`            | Maakt de CSS en JavaScript klaar.                                |
 
@@ -81,6 +81,34 @@ php artisan schedule:work
 ```
 
 Opnieuw ophalen verandert nooit de keuze open of dicht van de eigenaar.
+
+## Streepjescodes testen
+
+Log in als eigenaar, klik op **Voorraad** en dan op **+ Nieuw ingrediënt**. Typ een van deze nummers en klik op **Zoek**:
+
+| Streepjescode   | Wat je ziet                                                              |
+|-----------------|--------------------------------------------------------------------------|
+| 8715700110622   | Gevonden: Heinz ketchup. De naam staat al in het formulier.              |
+| 8710605022018   | "Dit product kennen we niet. Typ de naam zelf."                          |
+| 1234567890123   | "Deze streepjescode klopt niet." Het controlecijfer klopt niet.          |
+
+Let op: de code **8710605022017** werkt niet als voorbeeld van een onbekend product. Het laatste cijfer klopt niet (het moet een 8 zijn), dus de site zegt al "klopt niet" voordat Open Food Facts iets wordt gevraagd. Gebruik daarom **8710605022018**.
+
+**Scannen met de camera** werkt alleen in een browser die zelf streepjescodes kan lezen, zoals Chrome op Android. Bij andere browsers zie je de scanknop niet. De camera werkt alleen op `http://localhost` of op een site met `https`.
+
+Open Food Facts wil weten welke app iets vraagt. Zet daarom je eigen naam en contactadres in `.env`:
+
+```
+OPENFOODFACTS_USER_AGENT="BakkiePasta/1.0 (jouw@email.nl)"
+```
+
+Zonder deze regel gebruikt de site `BakkiePasta/1.0 (stageproject)`.
+
+## Voorraad testen
+
+- **Uitverkocht:** zet bij Voorraad de spekjes op weinig, of maak een nieuw ingrediënt met voorraad 0 en zet het in een recept. Op het menu staat het gerecht dan op **Uitverkocht**.
+- **Alleen een ingrediënt weg:** in Pasta Carbonara staat bij de room "Alleen dit ingrediënt eruit". Is de room op, dan staat er "Pasta Carbonara, Room uitverkocht" en kun je toch bestellen. De keuken ziet "zonder Room".
+- **Voorraad eraf:** bestel iets, klik de bestelling door tot **Bezorgd** en kijk dan bij Voorraad. Pas bij bezorgd gaat de voorraad eraf.
 
 ## Testen buiten de openingstijden
 

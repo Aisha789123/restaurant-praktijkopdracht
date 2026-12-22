@@ -9,6 +9,7 @@ use App\Services\DeliveryException;
 use App\Services\DeliveryFee;
 use App\Services\OpeningHours;
 use App\Services\PdokAddressLookup;
+use App\Services\Stock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -46,6 +47,8 @@ class CheckoutController extends Controller
             'checkoutToken' => (string) Str::uuid(),
             // Open of dicht: bij dicht staat Bestellen uit
             'opening' => OpeningHours::status(),
+            // Uitverkocht of ingrediënten die wegvallen. Bij een fout staat Bestellen uit.
+            'stock' => Stock::forCart($summary['lines']),
         ]);
     }
 

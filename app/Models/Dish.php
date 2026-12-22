@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['category_id', 'name', 'price_cents', 'image', 'is_available'])]
 class Dish extends Model
@@ -27,6 +28,14 @@ class Dish extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Het recept: de ingrediënten met hoeveel per portie (quantity) en wat er gebeurt als het op is (when_out).
+     */
+    public function ingredients(): BelongsToMany
+    {
+        return $this->belongsToMany(Ingredient::class)->withPivot('quantity', 'when_out')->withTimestamps();
     }
 
     /**
