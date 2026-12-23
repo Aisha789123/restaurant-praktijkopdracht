@@ -122,6 +122,8 @@ Met de knop **Maak voorstel** plant de site de hele week in:
 
 Niemand krijgt meer dan **4 diensten per week** (dit getal staat ook in dat instellingenbestand). De site gaat de week door van maandag tot zondag. Zit de snelste bezorger op 4 diensten, dan is de volgende aan de beurt. Zo werken de snelste mensen niet elke dag, en krijgt iedereen die kan ook diensten.
 
+Het voorstel houdt zich altijd aan het maximum. De eigenaar mag met de hand wel iemand toevoegen die er al op zit, want de eigenaar beslist. Dan ziet hij wel een duidelijke oranje waarschuwing, bijvoorbeeld **"Ali: 5 van max 4 diensten"**. In de keuzelijst bij Toevoegen staat zo iemand gewoon, maar met **"(max bereikt)"** erachter. En staan er op een dag meer mensen dan nodig, dan staat bij die dag bijvoorbeeld **"1 bezorger meer dan nodig"**.
+
 ### En een nieuwe medewerker?
 
 Iemand die nog nooit heeft bezorgd of gekookt, heeft geen snelheid. Zou je die op 0 of op heel langzaam zetten, dan komt hij altijd bovenaan of altijd onderaan. Daarom krijgt een nieuwe medewerker het **gemiddelde van iedereen**. Zo staat hij in het midden en krijgt hij een eerlijke kans. Bij die persoon staat het woord **"nieuw"**, zodat de eigenaar weet dat zijn snelheid nog geschat is.

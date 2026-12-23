@@ -423,6 +423,53 @@ class RosterTest extends TestCase
         $this->assertSame([], $this->plannedDates($bo));
     }
 
+    public function test_eigenaar_mag_iemand_boven_het_maximum_toevoegen_met_waarschuwing(): void
+    {
+        $eigenaar = $this->eigenaar();
+        $ali = $this->staff('bezorger', 'Ali');
+        $this->canOn($ali, $this->wholeWeek());
+        foreach (['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'] as $date) {
+            Shift::create(['user_id' => $ali->id, 'date' => $date]);
+        }
+
+        // Op het maximum: in de keuzelijst met "(max bereikt)", nog geen waarschuwing
+        $this->actingAs($eigenaar)
+            ->get(route('eigenaar.rooster.index', ['week' => self::MONDAY]))
+            ->assertSee('Ali (4/4) (max bereikt)')
+            ->assertDontSee('van max 4 diensten');
+
+        // De eigenaar beslist: toevoegen mag wel
+        $this->actingAs($eigenaar)
+            ->post(route('eigenaar.rooster.shifts.store'), ['user_id' => $ali->id, 'date' => '2026-12-18'])
+            ->assertSessionHas('status', 'Ali is ingepland. Let op: Ali heeft nu 5 van max 4 diensten deze week.');
+        $this->assertCount(5, $this->plannedDates($ali));
+
+        $this->actingAs($eigenaar)
+            ->get(route('eigenaar.rooster.index', ['week' => self::MONDAY]))
+            ->assertSee('Ali: 5 van max 4 diensten')
+            ->assertSee('Ali (5/4) (max bereikt)');
+    }
+
+    public function test_melding_als_er_meer_mensen_staan_dan_nodig(): void
+    {
+        $bo = $this->staff('bezorger', 'Bo');
+        $ali = $this->staff('bezorger', 'Ali');
+        $this->canOn($bo, [self::MONDAY]);
+        $this->canOn($ali, [self::MONDAY]);
+        RosterDay::create(['date' => self::MONDAY, 'couriers_needed' => 1]);
+        Shift::create(['user_id' => $bo->id, 'date' => self::MONDAY]);
+        Shift::create(['user_id' => $ali->id, 'date' => self::MONDAY]);
+
+        $this->actingAs($this->eigenaar())
+            ->get(route('eigenaar.rooster.index', ['week' => self::MONDAY]))
+            ->assertOk()
+            ->assertSee('1 bezorger meer dan nodig');
+
+        $this->assertSame('2 koks meer dan nodig', Roster::surplus('keuken', 1, 3));
+        $this->assertNull(Roster::surplus('bezorger', 2, 2));
+        $this->assertNull(Roster::surplus('bezorger', 2, 1));
+    }
+
     // --- Vaststellen ---
 
     public function test_medewerker_ziet_rooster_pas_na_vaststellen(): void

@@ -21,7 +21,7 @@
         </form>
 
         <!-- Het recept: welke ingrediënten erin zitten, en hoeveel per portie -->
-        <section id="recept" class="mt-8 bg-white border-4 border-black rounded-2xl p-6 space-y-5 scroll-mt-4">
+        <section id="recept" class="mt-8 bg-white border-4 border-black rounded-2xl p-6 space-y-5 scroll-mt-24 lg:scroll-mt-40">
             <h2 class="text-2xl font-black uppercase">Recept</h2>
             <p class="font-semibold">
                 Hoeveel gaat er per portie in? En wat gebeurt er als een ingrediënt op is:

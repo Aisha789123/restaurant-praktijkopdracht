@@ -54,7 +54,7 @@
                     @endphp
 
                     {{-- Het id zorgt dat je na een klik op − of + weer bij dit gerecht uitkomt --}}
-                    <li id="regel-{{ $dish->id }}" class="scroll-mt-4 bg-white border-4 border-black rounded-2xl p-4 space-y-3">
+                    <li id="regel-{{ $dish->id }}" class="scroll-mt-24 lg:scroll-mt-40 bg-white border-4 border-black rounded-2xl p-4 space-y-3">
                         <!-- Foto, naam en prijs -->
                         <div class="flex items-start gap-3">
                             @if ($dish->imageUrl())

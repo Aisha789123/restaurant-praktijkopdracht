@@ -116,6 +116,7 @@
                                 @php
                                     $roleShifts = $planned->filter(fn ($shift) => $shift->user->role === $role);
                                     $shortage = \App\Services\Roster::shortage($role, $need[$role], $roleShifts->count());
+                                    $surplus = \App\Services\Roster::surplus($role, $need[$role], $roleShifts->count());
                                     // Wie kan nog worden toegevoegd? Alleen wie die dag kan en er nog niet staat.
                                     $addable = $roles[$role]['staff']->filter(fn ($user) => ($canWork[$user->id][$date] ?? false) && ! $roleShifts->contains('user_id', $user->id));
                                 @endphp
@@ -126,6 +127,10 @@
                                     @if ($shortage)
                                         <p class="rounded-xl bg-red-100 border-4 border-red-700 px-3 py-1 font-black text-red-700">{{ $shortage }}</p>
                                     @endif
+                                    <!-- Mag wel (de eigenaar beslist), maar laat het duidelijk zien -->
+                                    @if ($surplus)
+                                        <p class="rounded-xl bg-orange-100 border-4 border-orange-500 px-3 py-1 font-black text-orange-800">{{ $surplus }}</p>
+                                    @endif
 
                                     <ul class="space-y-1">
                                         @foreach ($roleShifts as $shift)
@@ -135,6 +140,9 @@
                                                     @unless ($canWork[$shift->user_id][$date] ?? false)
                                                         <span class="text-red-700">(kan niet meer)</span>
                                                     @endunless
+                                                    @if ($shiftCount->get($shift->user_id, 0) > $max)
+                                                        <span class="block text-sm text-orange-700">⚠ {{ $shiftCount->get($shift->user_id) }} van max {{ $max }} diensten</span>
+                                                    @endif
                                                 </span>
                                                 <form method="POST" action="{{ route('eigenaar.rooster.shifts.destroy', $shift) }}">
                                                     @csrf
@@ -151,7 +159,7 @@
                                             <input type="hidden" name="date" value="{{ $date }}">
                                             <select name="user_id" aria-label="{{ $words['title'] }} toevoegen" class="min-w-0 flex-1 rounded-xl border-4 border-black text-sm focus:border-green-700 focus:ring-green-700">
                                                 @foreach ($addable as $user)
-                                                    <option value="{{ $user->id }}">{{ $user->name }} ({{ $shiftCount->get($user->id, 0) }}/{{ $max }})</option>
+                                                    <option value="{{ $user->id }}">{{ $user->name }} ({{ $shiftCount->get($user->id, 0) }}/{{ $max }}){{ $shiftCount->get($user->id, 0) >= $max ? ' (max bereikt)' : '' }}</option>
                                                 @endforeach
                                             </select>
                                             <button type="submit" class="rounded-full bg-green-700 text-white px-3 py-1 text-sm font-bold hover:bg-green-600">+ Toevoegen</button>
@@ -202,6 +210,13 @@
                                         </span>
                                     @endforeach
                                 </div>
+
+                                <!-- Meer diensten dan het maximum: mag, maar de eigenaar moet het zien -->
+                                @if ($shiftCount->get($user->id, 0) > $max)
+                                    <p role="alert" class="rounded-xl bg-orange-100 border-4 border-orange-500 px-3 py-1 font-black text-orange-800">
+                                        ⚠ {{ $user->name }}: {{ $shiftCount->get($user->id) }} van max {{ $max }} diensten
+                                    </p>
+                                @endif
 
                                 @foreach ($daysOff->get($user->id, collect()) as $dayOff)
                                     <p class="text-sm font-bold text-red-700">

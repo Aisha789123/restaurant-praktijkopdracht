@@ -115,6 +115,13 @@ class RosterController extends Controller
 
         Shift::firstOrCreate(['user_id' => $user->id, 'date' => $data['date']]);
 
+        // Boven het maximum mag (de eigenaar beslist), maar dan met een waarschuwing
+        $max = config('rooster.max_diensten_per_week');
+        $count = Shift::where('user_id', $user->id)->whereIn('date', Roster::weekDates(Roster::weekStart($data['date'])))->count();
+        if ($count > $max) {
+            return $this->back($data['date'], "{$user->name} is ingepland. Let op: {$user->name} heeft nu {$count} van max {$max} diensten deze week.");
+        }
+
         return $this->back($data['date'], "{$user->name} is ingepland.");
     }
 

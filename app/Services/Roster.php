@@ -258,4 +258,20 @@ class Roster
 
         return "{$missing} {$word} te weinig";
     }
+
+    /**
+     * De oranje melding als er meer mensen staan dan nodig, bijvoorbeeld "1 bezorger meer dan nodig".
+     * Niet te veel: null.
+     */
+    public static function surplus(string $role, int $needed, int $planned): ?string
+    {
+        $extra = $planned - $needed;
+        if ($extra <= 0) {
+            return null;
+        }
+
+        $word = $extra === 1 ? self::ROLES[$role]['one'] : self::ROLES[$role]['many'];
+
+        return "{$extra} {$word} meer dan nodig";
+    }
 }

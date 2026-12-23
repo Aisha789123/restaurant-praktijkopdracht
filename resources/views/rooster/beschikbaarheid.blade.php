@@ -2,7 +2,6 @@
     <section class="bg-yellow-400 border-b-8 border-black">
         <div class="max-w-4xl mx-auto px-4 py-8">
             <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Mijn beschikbaarheid</h1>
-            @include('rooster._nav')
         </div>
     </section>
 

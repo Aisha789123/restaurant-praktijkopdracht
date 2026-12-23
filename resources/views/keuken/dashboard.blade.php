@@ -4,7 +4,6 @@
         <div class="max-w-6xl mx-auto px-4 py-8">
             <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Keuken</h1>
             <p class="mt-2 font-semibold">Oudste bestelling eerst. Ververst elke 15 seconden.</p>
-            @include('rooster._nav')
         </div>
     </section>
 

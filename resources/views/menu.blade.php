@@ -21,7 +21,7 @@
                     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($category->dishes as $dish)
                             {{-- Het id zorgt dat je na "In winkelmand" weer bij dit gerecht uitkomt --}}
-                            <article id="gerecht-{{ $dish->id }}" class="scroll-mt-4 bg-white border-4 border-black rounded-2xl overflow-hidden flex flex-col">
+                            <article id="gerecht-{{ $dish->id }}" class="scroll-mt-24 lg:scroll-mt-40 bg-white border-4 border-black rounded-2xl overflow-hidden flex flex-col">
                                 @if ($dish->imageUrl())
                                     <!-- Het plaatje van het gerecht -->
                                     <img src="{{ $dish->imageUrl() }}" alt="{{ $dish->name }}" class="w-full aspect-[4/3] object-cover">

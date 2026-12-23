@@ -136,14 +136,14 @@ class SeederTest extends TestCase
         $this->assertSame(0, Order::whereNotNull('stock_deducted_at')->count());
     }
 
-    public function test_hoi_naam_is_een_link_naar_dashboard(): void
+    public function test_hoi_naam_is_tekst_en_logo_gaat_naar_eigen_scherm(): void
     {
         $user = User::factory()->create(['name' => 'Sam', 'role' => 'keuken']);
 
         $this->actingAs($user)
             ->get('/keuken')
-            ->assertSee('href="'.route('dashboard').'"', false)
-            ->assertSee('Hoi Sam');
+            ->assertSee('<span class="px-3 py-2 text-white">Hoi Sam</span>', false)
+            ->assertSee('href="'.route('keuken.dashboard').'"', false);
     }
 
     public function test_profielpagina_is_in_het_nederlands(): void
