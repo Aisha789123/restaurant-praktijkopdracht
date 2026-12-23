@@ -38,11 +38,21 @@ Op Windows in PowerShell gebruik je `copy .env.example .env` in plaats van `cp`.
 
 ## Elke keer dat je gaat werken
 
+Open twee terminals. Start in de eerste de webserver:
+
 ```sh
-composer run dev
+php artisan serve
 ```
 
-Dit start in één keer de webserver, Vite (de opmaak wordt meteen bijgewerkt als je iets verandert) en de queue. Open daarna <http://localhost:8000>.
+En in de tweede Vite (de opmaak wordt meteen bijgewerkt als je iets verandert):
+
+```sh
+npm run dev
+```
+
+Open daarna <http://localhost:8000>.
+
+We gebruiken niet `composer run dev`, omdat dat ook Pail start (een programma om logregels te bekijken) en Pail op Windows vaak niet werkt.
 
 Stoppen doe je met `Ctrl + C`.
 
@@ -205,7 +215,7 @@ Zet de controle van het certificaat nooit uit. Wijs PHP in plaats daarvan naar e
    openssl.cafile="C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt"
    ```
 
-4. Stop `composer run dev` met `Ctrl + C` en start het opnieuw.
+4. Stop `php artisan serve` met `Ctrl + C` en start het opnieuw.
 5. Controleer het. Hier moet een pad staan, niet leeg:
 
    ```sh

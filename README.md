@@ -1,6 +1,91 @@
 # Bakkie Pasta
 
-Bakkie Pasta is een webapplicatie voor een klein pastarestaurant dat ook bezorgt. Klanten kunnen het menu bekijken, bestellen en volgen waar hun bestelling is. Het restaurant kan het menu en de medewerkers zelf beheren, en de keuken en bezorgers zien welke bestellingen er zijn. Ik maak dit project als praktijkopdracht voor een stage, in 5 stappen.
+Bakkie Pasta is een website voor een klein pastarestaurant dat ook bezorgt. Klanten bekijken het menu, bestellen en volgen hun bestelling, en de eigenaar, de keuken en de bezorgers hebben elk hun eigen scherm. Ik heb dit gemaakt als praktijkopdracht voor een stage, in 5 stappen.
+
+## Branches
+
+| Branch | Wat erin zit |
+|--------|--------------|
+| stap-1 | Inloggen met vier rollen, het openbare menu en beheer van gerechten en medewerkers. |
+| stap-2 | Winkelmand, afrekenen met adres en fietsafstand, bestellen en de status volgen, met schermen voor de keuken en de bezorger. |
+| stap-3 | Openingstijden, één dag anders en feestdagen, en bestellen alleen als de zaak open is. |
+| stap-4 | Voorraad, recepten, streepjescodes, "uitverkocht" en bestellingen annuleren. |
+| stap-5 | Het rooster met beschikbaarheid, nooit-dagen, een voorstel en vaststellen, plus de laatste verbeteringen aan de weergave. |
+
+**main = de eindversie (gelijk aan stap-5).**
+
+## Snel starten
+
+Je hebt PHP 8.4, Composer en Node.js nodig. Voer in de map van het project deze commando's uit:
+
+1. `composer install`
+2. `npm install`
+3. `copy .env.example .env` (op Mac of Linux: `cp .env.example .env`)
+4. `php artisan key:generate`
+5. `php artisan migrate`
+6. `php artisan db:seed`
+7. `php artisan storage:link`
+8. `npm run build`
+9. `php artisan serve` en open daarna http://localhost:8000
+
+De tests start je met `php artisan test`. In [Het project starten](docs/starten.md) staat bij elk commando wat het doet, en hoe je alles test.
+
+## Demo-accounts en testadressen
+
+| Rol | E-mailadres | Wachtwoord |
+|-----|-------------|------------|
+| Eigenaar | eigenaar@restaurant.test | demo-eigenaar |
+| Keuken | keuken@restaurant.test | demo-keuken |
+| Bezorger | bezorger@restaurant.test | demo-bezorger |
+| Klant | maak je zelf via **Registreren** | zelf gekozen |
+
+Voor het rooster maakt de seeder nog 7 extra koks en bezorgers. Die staan in [Het project starten](docs/starten.md).
+
+Om te bestellen moet de zaak open zijn (standaard elke dag van 16:00 tot 22:00). Probeer bij afrekenen deze adressen:
+
+| Postcode | Huisnummer | Wat je ziet |
+|----------|------------|-------------|
+| 1071DJ | 6 | Bezorgkosten € 2,50 |
+| 1078GZ | 24 | Bezorgkosten € 3,50 |
+| 1101AX | 1 | Te ver: hier bezorgen we niet |
+
+## Screenshots
+
+![Het menu](docs/screenshots/menu.png)
+Het menu: de gerechten per groep, met foto en prijs, en of de zaak open is.
+
+![De winkelmand](docs/screenshots/winkelmand.png)
+De winkelmand: aantallen aanpassen met min en plus, of een gerecht weghalen.
+
+![Afrekenen](docs/screenshots/afrekenen.png)
+Afrekenen: de site zoekt het adres op en rekent de fietsafstand en de bezorgkosten uit.
+
+![De status van een bestelling](docs/screenshots/status.png)
+De statuspagina: een balk laat zien waar de bestelling is.
+
+![Het scherm van de keuken](docs/screenshots/keuken.png)
+De keuken: nieuwe bestellingen, de oudste eerst, met knoppen voor koken en klaar.
+
+![Het scherm van de bezorger](docs/screenshots/bezorger.png)
+De bezorger: bestellingen die klaar zijn, met adres en het bedrag dat de klant aan de deur betaalt.
+
+![Het scherm van de eigenaar](docs/screenshots/eigenaar.png)
+Het eigenaarsscherm: een kaart voor elk onderdeel, met getallen zoals open bestellingen, wat bijna op is en of het rooster van volgende week vaststaat.
+
+![De voorraad](docs/screenshots/voorraad.png)
+De voorraad: wat op of bijna op is, staat bovenaan in een opvallende kleur.
+
+![Het recept van een gerecht](docs/screenshots/recept.png)
+Het recept: welke ingrediënten in een gerecht zitten en wat er gebeurt als er een op is.
+
+![De openingstijden](docs/screenshots/openingstijden.png)
+De openingstijden: tijden per weekdag, één dag anders en feestdagen.
+
+![Het rooster](docs/screenshots/rooster.png)
+Het rooster: per dag hoeveel mensen er nodig zijn en wie er werkt.
+
+![Mijn beschikbaarheid](docs/screenshots/beschikbaarheid.png)
+Mijn beschikbaarheid: een medewerker kiest per dag "kan" of "kan niet", en vaste nooit-dagen.
 
 ## Wie kan wat?
 
@@ -210,8 +295,18 @@ Op het scherm ziet de eigenaar ook per persoon op welke dagen hij kan, zijn vast
 ## Verantwoording
 
 - De basis voor het inloggen is **Laravel Breeze**.
-- Ik heb **AI als hulpmiddel** gebruikt, voor uitleg en bij het schrijven van code. Ik heb het project stap voor stap opgebouwd, keuzes gemaakt en het resultaat getest.
+- Ik heb **AI als hulpmiddel** gebruikt, voor uitleg en bij het schrijven van code. Ik heb het project stap voor stap opgebouwd, de keuzes gemaakt, alles zelf getest in de browser en gecontroleerd, en ik kan elk onderdeel uitleggen.
 - De **foto's van de gerechten zijn met AI gemaakt**. Het zijn geen foto's van een bestaand restaurant.
 - Adressen komen van de **PDOK Locatieserver** (open data van de overheid). Fietsafstanden komen van **OSRM met het fietsprofiel**, gemaakt met kaartdata van **OpenStreetMap**.
 - Feestdagen komen van **Nager.Date**.
 - Productnamen bij streepjescodes komen van **Open Food Facts** (open data, gemaakt door vrijwilligers).
+
+## Wat niet af is en wat ik anders zou doen
+
+- **Diensten ruilen (bonus stap 5) is niet gemaakt.** Hoe ik het zou doen, staat bij [Het rooster](#wat-niet-af-is).
+- **Ingrediënten kun je alleen toevoegen.** Naam, eenheid en de grens voor "bijna op" kun je daarna niet aanpassen, en een ingrediënt verwijderen kan niet. De voorraad kan ook alleen omhoog met een levering. Is er iets bedorven of heb je verkeerd geteld, dan kun je het niet omlaag zetten. Ik zou een pagina maken om een ingrediënt aan te passen en de voorraad te corrigeren met een reden.
+- **Medewerkers kun je alleen aanmaken.** Aanpassen of uit dienst zetten kan niet. Ik zou een account uitzetten in plaats van verwijderen, zodat oude bestellingen en diensten blijven kloppen.
+- **Een dienst is een hele dag.** Er is geen begin- en eindtijd, en de beschikbaarheid gaat maar 2 weken vooruit.
+- **Een klant kan zelf niet annuleren.** Dat kan alleen de eigenaar.
+- **Alleen betalen bij de bezorger.** Online betalen zit er niet in.
+- **De schermen verversen elke 15 tot 30 seconden.** Een nieuwe bestelling verschijnt dus niet meteen. Voor een echt restaurant zou ik de schermen meteen laten bijwerken.
