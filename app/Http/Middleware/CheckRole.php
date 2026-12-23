@@ -10,13 +10,14 @@ class CheckRole
 {
     /**
      * Laat alleen gebruikers met de juiste rol door.
+     * Meerdere rollen mag ook, bijvoorbeeld role:keuken,bezorger.
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         // Heeft de gebruiker een andere rol? Dan stoppen we hier.
-        if ($request->user()->role !== $role) {
+        if (! in_array($request->user()->role, $roles, true)) {
             abort(403, 'Hier mag je niet komen.');
         }
 

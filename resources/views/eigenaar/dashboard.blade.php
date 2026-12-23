@@ -46,6 +46,10 @@
                 <span class="block text-3xl font-black uppercase">Bestellingen</span>
                 <span class="block mt-1 font-semibold">Open bestellingen bekijken en annuleren</span>
             </a>
+            <a href="{{ route('eigenaar.rooster.index') }}" class="block rounded-2xl border-4 border-black bg-green-700 text-white p-6 hover:bg-green-600">
+                <span class="block text-3xl font-black uppercase">Rooster</span>
+                <span class="block mt-1 font-semibold">Wie werkt wanneer in de keuken en op de fiets</span>
+            </a>
         </div>
     </main>
 </x-site-layout>

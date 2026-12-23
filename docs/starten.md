@@ -62,6 +62,18 @@ Deze accounts maakt `php artisan db:seed` aan:
 | Keuken   | keuken@restaurant.test     | demo-keuken     |
 | Bezorger | bezorger@restaurant.test   | demo-bezorger   |
 
+Voor het rooster (stap 5) maakt de seeder nog 4 bezorgers en 3 koks. Alle bezorgers hebben wachtwoord `demo-bezorger`, alle koks `demo-keuken`:
+
+| Naam   | Rol      | E-mailadres              | Bijzonder                                  |
+|--------|----------|--------------------------|--------------------------------------------|
+| Ali    | Bezorger | ali@restaurant.test      | de snelste bezorger                        |
+| Sanne  | Bezorger | sanne@restaurant.test    | vaste nooit-dag: zondag, met reden         |
+| Lotte  | Bezorger | lotte@restaurant.test    | de langzaamste bezorger                    |
+| Sem    | Bezorger | sem@restaurant.test      | nieuw: nog nooit bezorgd                   |
+| Fatima | Keuken   | fatima@restaurant.test   | de snelste kok                             |
+| Daan   | Keuken   | daan@restaurant.test     |                                            |
+| Noor   | Keuken   | noor@restaurant.test     | nieuw: nog nooit gekookt                   |
+
 Een klantaccount maak je zelf via **Registreren**.
 
 Let op: als je opnieuw seedt, worden de wachtwoorden van deze demo-accounts teruggezet naar de wachtwoorden hierboven. Gebruik deze accounts alleen om te oefenen, niet op een echte website.
@@ -109,6 +121,37 @@ Zonder deze regel gebruikt de site `BakkiePasta/1.0 (stageproject)`.
 - **Uitverkocht:** zet bij Voorraad de spekjes op weinig, of maak een nieuw ingrediënt met voorraad 0 en zet het in een recept. Op het menu staat het gerecht dan op **Uitverkocht**.
 - **Alleen een ingrediënt weg:** in Pasta Carbonara staat bij de room "Alleen dit ingrediënt eruit". Is de room op, dan staat er "Pasta Carbonara, Room uitverkocht" en kun je toch bestellen. De keuken ziet "zonder Room".
 - **Voorraad eraf:** bestel iets, klik de bestelling door tot **Bezorgd** en kijk dan bij Voorraad. Pas bij bezorgd gaat de voorraad eraf.
+
+## Het rooster testen
+
+`php artisan db:seed` zet alles klaar:
+
+- de 7 extra medewerkers hierboven,
+- voor alle 9 medewerkers "kan" of "kan niet" voor de komende 2 weken (vanaf de dag dat je seedt),
+- één vaste nooit-dag: Sanne kan nooit op zondag,
+- oude, bezorgde bestellingen in de afgelopen 5 weken met alle tijden: maandag tot donderdag 10 per dag, vrijdag tot zondag 18 per dag.
+
+Zo komen de getallen echt uit: op een gewone doordeweekse dag zijn 2 bezorgers en 1 kok nodig (gemiddeld 10 bestellingen), op vrijdag tot zondag 3 bezorgers en 2 koks (gemiddeld 18). Voor volgende week kan het aantal op sommige dagen lager zijn: de dagen vanaf vandaag hebben nog geen bestellingen, dus die tellen als 0. Deze oude bestellingen veranderen de voorraad niet, en twee keer seeden maakt niets dubbel. Wat een medewerker zelf heeft ingevuld, blijft staan.
+
+**Als eigenaar** (`eigenaar@restaurant.test` / `demo-eigenaar`):
+
+1. Klik op **Rooster**. Je ziet deze week. Ga met **Volgende week** naar de week erna; daarvoor heeft iedereen al alles ingevuld.
+2. Kijk onderaan bij **Wie kan er?**: per persoon de dagen dat hij kan, de nooit-dag van Sanne met de reden, en bij Sem en Noor het woord "nieuw".
+3. Klik op **Maak voorstel**. Ali en Fatima zijn het snelst en staan het eerst ingepland, tot ze 4 diensten hebben. Daarna komen de anderen aan de beurt.
+4. Staat er ergens in het rood "... te weinig"? Dan kunnen er die dag niet genoeg mensen. Op zondag staat bijvoorbeeld "1 kok te weinig": Fatima zit dan al op 4 diensten en Noor kan niet op zondag. Zet het aantal nodig hoger om het zelf te zien.
+5. Haal iemand weg of voeg iemand toe. In de keuzelijst staan alleen mensen die die dag kunnen.
+6. Klik op **Rooster vaststellen**.
+
+Let op: een feestdag waarvoor je nog geen keuze maakte, is dicht. Op die dag is er niemand nodig. Kies bij **Openingstijden** "open" als je dat anders wilt.
+
+**Als medewerker**, bijvoorbeeld `ali@restaurant.test` / `demo-bezorger`:
+
+1. Klik bovenaan op **Mijn rooster**. Vóór het vaststellen staat daar nog niets; daarna zie je je diensten.
+2. Klik op **Mijn beschikbaarheid** en zet een dag op "kan" of "kan niet".
+3. Voeg een vaste nooit-dag toe. Met een reden korter dan 5 tekens krijg je een foutmelding. Op die weekdag kun je daarna niet meer "kan" kiezen.
+4. Log in als `sanne@restaurant.test` / `demo-bezorger`: bij elke zondag staat "Nooit" met haar reden.
+
+De automatische tests voor het rooster staan in `tests/Feature/RosterTest.php`.
 
 ## Testen buiten de openingstijden
 

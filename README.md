@@ -18,12 +18,13 @@ Sinds stap 3 ziet iedereen op het menu, in de winkelmand en bij afrekenen of de 
 Sinds stap 4 ziet de klant ook wat er op is. Staat er bij een gerecht **Uitverkocht**, dan kun je het niet bestellen. Is alleen een los ingrediënt op, bijvoorbeeld de room, dan staat er "Pasta Carbonara, Room uitverkocht". Je kunt het gerecht dan wel bestellen, maar zonder room. Annuleert het restaurant een bestelling, dan zie je dat op je statuspagina.
 
 **Eigenaar**
-De eigenaar heeft een eigen scherm met vijf knoppen:
+De eigenaar heeft een eigen scherm met zes knoppen:
 - **Gerechten:** gerechten toevoegen en aanpassen (groep, naam, prijs en foto), en met één knop aan- of uitzetten.
 - **Medewerkers:** accounts maken voor de keuken en de bezorgers.
 - **Openingstijden:** per weekdag een open- en sluittijd, of dicht. Met **Eén dag anders** kies je voor één datum andere tijden of dicht, met een reden. Bij elke **feestdag** kies je open of dicht.
 - **Voorraad:** alle ingrediënten met hoeveel er nog is. Wat op of bijna op is, staat bovenaan in een opvallende kleur. Met **Levering** tel je er iets bij op. Een nieuw ingrediënt voeg je toe met de streepjescode: typ het nummer of scan het met de camera, dan vult de site de naam zelf in.
 - **Bestellingen:** de bestellingen die nog bezig zijn, met een knop om te annuleren.
+- **Rooster:** per week wie er in de keuken en op de fiets werkt. De site rekent uit hoeveel mensen er nodig zijn en doet een voorstel, de eigenaar past het aan en stelt het vast. Zie [Het rooster](#het-rooster).
 
 Bij elk gerecht stelt de eigenaar het **recept** in: welke ingrediënten erin zitten en hoeveel per portie. Per ingrediënt kiest hij wat er gebeurt als het op is: is het hele gerecht uitverkocht, of gaat alleen dat ingrediënt eruit?
 
@@ -31,6 +32,9 @@ Heeft de eigenaar bij een feestdag in de komende 30 dagen nog niets gekozen, dan
 
 **Keuken**
 De keuken ziet de nieuwe bestellingen, de oudste eerst, met de gerechten en de aantallen. Het adres staat er niet bij, want dat heeft de keuken niet nodig. Met grote knoppen zet een kok een bestelling op **Begin met koken** en daarna op **Klaar**. Het scherm ververst zichzelf. Ook na sluitingstijd kan de keuken de laatste bestellingen gewoon afmaken. Ontbreekt er een ingrediënt, dan staat er bijvoorbeeld "zonder room". Annuleert de eigenaar een bestelling, dan zien de keuken en de bezorger dat meteen.
+
+**Keuken en bezorger: rooster**
+Sinds stap 5 hebben keuken en bezorgers twee extra pagina's. Bij **Mijn beschikbaarheid** kiezen ze per dag van de komende 2 weken "kan" of "kan niet". Ook kiezen ze daar vaste **nooit-dagen**, bijvoorbeeld elke zondag, met een reden van minstens 5 tekens. Op een nooit-dag kun je niet op "kan" zetten. Bij **Mijn rooster** staan hun diensten, maar pas als de eigenaar het rooster heeft vastgesteld.
 
 **Bezorger**
 De bezorger ziet de bestellingen die klaar zijn, met de naam en het adres van de klant, de gerechten en het bedrag dat de klant aan de deur betaalt. Met **Neem mee** wordt de bestelling van die bezorger, en met **Bezorgd** is hij afgerond. Alleen de bezorger die de bestelling meenam, kan hem op bezorgd zetten. Ook dit scherm ververst zichzelf.
@@ -73,6 +77,66 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - "Uitverkocht" en "zonder ..." voor de klant, de keuken en de bezorger
 - De voorraad gaat er vanzelf af als een bestelling bezorgd is
 - De eigenaar kan een bestelling annuleren
+
+## Wat is er in stap 5 gemaakt?
+
+- Keuken en bezorgers vullen per dag in of ze kunnen, en kiezen vaste nooit-dagen met een reden
+- De site rekent per dag uit hoeveel bezorgers en koks er nodig zijn
+- Een voorstel voor het rooster met de snelste mensen, eerlijk verdeeld
+- De eigenaar past het rooster aan en stelt het vast; pas dan zien de medewerkers hun diensten
+- Demo-medewerkers en oude bestellingen, zodat de getallen echt uitkomen
+- Tests voor de berekening, het voorstel, de regels en de rollen
+
+## Het rooster
+
+### Hoeveel mensen zijn er nodig?
+
+De regel is voor elke dag hetzelfde:
+
+1. Kijk naar **dezelfde weekdag in de afgelopen 4 weken**. Voor een vrijdag zijn dat de vier vrijdagen ervoor.
+2. Tel op elk van die dagen alleen de **bezorgde** bestellingen. Bestellingen die geannuleerd zijn of nog bezig zijn, tellen niet mee.
+3. Neem het **gemiddelde** van die vier dagen.
+4. **Bezorgers nodig** = het gemiddelde gedeeld door 8, naar boven afgerond. **Koks nodig** = het gemiddelde gedeeld door 12, naar boven afgerond.
+5. Op een open dag is er altijd **minstens 1** van elk nodig.
+6. Is de zaak die dag **dicht** (de openingstijden uit stap 3, ook bij een feestdag of "Eén dag anders"), dan zijn er **0** nodig.
+
+De getallen 4, 8, 12 en 1 staan in het instellingenbestand voor het rooster (config/rooster.php). Daar kun je ze makkelijk veranderen.
+
+**Rekenvoorbeeld.** We maken het rooster voor vrijdag 25 juni. De vier vrijdagen ervoor hadden 10, 20, 15 en 23 bezorgde bestellingen. Samen is dat 68, en gemiddeld 68 / 4 = 17.
+- Bezorgers: 17 / 8 = 2,1. Naar boven afgerond zijn dat **3 bezorgers**.
+- Koks: 17 / 12 = 1,4. Naar boven afgerond zijn dat **2 koks**.
+
+Weet de eigenaar dat het drukker wordt, bijvoorbeeld door mooi weer of een voetbalwedstrijd? Dan past hij het aantal voor die dag met de hand aan. Laat hij het vak leeg, dan geldt weer de berekening.
+
+### Hoe werkt het voorstel?
+
+Met de knop **Maak voorstel** plant de site de hele week in:
+
+- **Bezorgers** worden gesorteerd op hoe snel ze gemiddeld bezorgen: van het moment dat ze de bestelling meenemen tot hij bezorgd is, over de laatste 30 dagen.
+- **Koks** worden gesorteerd op hoe snel ze gemiddeld koken: van "Begin met koken" tot "Klaar", ook over de laatste 30 dagen.
+- Per dag kiest de site de snelste mensen, tot er genoeg zijn.
+- Alleen wie die dag **"kan"** heeft gekozen, komt in aanmerking. Niets ingevuld is "kan niet", en op een vaste nooit-dag kan iemand nooit.
+- Zijn er te weinig mensen, dan staat er bij die dag in het rood bijvoorbeeld **"1 bezorger te weinig"**.
+
+### Hoe blijft het eerlijk?
+
+Niemand krijgt meer dan **4 diensten per week** (dit getal staat ook in dat instellingenbestand). De site gaat de week door van maandag tot zondag. Zit de snelste bezorger op 4 diensten, dan is de volgende aan de beurt. Zo werken de snelste mensen niet elke dag, en krijgt iedereen die kan ook diensten.
+
+### En een nieuwe medewerker?
+
+Iemand die nog nooit heeft bezorgd of gekookt, heeft geen snelheid. Zou je die op 0 of op heel langzaam zetten, dan komt hij altijd bovenaan of altijd onderaan. Daarom krijgt een nieuwe medewerker het **gemiddelde van iedereen**. Zo staat hij in het midden en krijgt hij een eerlijke kans. Bij die persoon staat het woord **"nieuw"**, zodat de eigenaar weet dat zijn snelheid nog geschat is.
+
+### De eigenaar beslist
+
+Het voorstel is alleen een hulp. De eigenaar kan per dag mensen toevoegen of weghalen. Toevoegen kan alleen met mensen die die dag kunnen. Bij elke naam ziet hij hoeveel diensten die persoon die week al heeft, bijvoorbeeld 3/4. Daarna klikt hij op **Rooster vaststellen**. Pas dan zien de medewerkers hun diensten bij **Mijn rooster**.
+
+Na het vaststellen mag de eigenaar het rooster nog aanpassen. De medewerkers zien dat meteen. Klikt hij opnieuw op **Maak voorstel**, dan wordt het rooster van die week vervangen en weer een concept, tot hij het opnieuw vaststelt. Zo zien medewerkers nooit een half aangepast voorstel.
+
+Op het scherm ziet de eigenaar ook per persoon op welke dagen hij kan, zijn vaste nooit-dagen met de reden, en zijn gemiddelde snelheid.
+
+### Wat niet af is
+
+**Diensten ruilen (bonus) is niet gemaakt.** Ik zou het zo doen: een medewerker kiest bij Mijn rooster een dienst en een collega met dezelfde rol die op die dag "kan" en nog niet op het maximum zit. De collega krijgt een verzoek en kan het accepteren, en daarna keurt de eigenaar het goed. Pas dan wordt de dienst in één keer van de een naar de ander gezet, zodat er nooit een dag zonder die dienst is.
 
 ## Keuzes en waarom
 
@@ -125,9 +189,20 @@ Na het inloggen stuurt de site iedereen naar het juiste scherm. Wilde je eerst e
 - **Scannen met de browser zelf.** Sommige browsers kunnen zelf streepjescodes lezen (de BarcodeDetector). Daar is geen extra pakket voor nodig. Kan de browser het niet, dan zie je de scanknop niet en typ je het nummer.
 - **Open Food Facts netjes gebruiken.** Open Food Facts is gratis en wordt door vrijwilligers gemaakt. Ze vragen elke app om zich voor te stellen met een eigen naam (User-Agent). Dat doen we, en we vragen alleen de velden die we nodig hebben.
 
+### Stap 5
+
+- **Eén plek voor de regels.** Hoeveel mensen er nodig zijn, wie kan en het voorstel staan allemaal in één klasse. De getallen staan in een configbestand, zodat je ze kunt veranderen zonder de code aan te passen.
+- **Alleen bezorgde bestellingen tellen.** Een geannuleerde bestelling kost geen bezorger. Zo tellen we alleen het echte werk.
+- **Altijd minstens 1 op een open dag.** Ook als het een rustige dag was, moet er iemand koken en bezorgen.
+- **Niet ingevuld is "kan niet".** Het is veiliger om iemand niet in te plannen dan iemand in te plannen die niet komt.
+- **Een nooit-dag wint altijd.** Kiest iemand een nooit-dag, dan wordt "kan" op die weekdag meteen "kan niet". Ook het voorstel en de knop Toevoegen kijken nog een keer naar de nooit-dagen.
+- **De rol volgt uit het account.** Een dienst weet alleen wie en welke dag. Of het een bezorger of kok is, staat al bij de medewerker. Zo kan het nooit door elkaar lopen.
+- **Oude demo-bestellingen raken de voorraad niet.** Ze hebben geen kopie van het recept en gaan niet via de knop Bezorgd. Daardoor gaat er nooit iets van de voorraad af.
+- **Vaststellen per week.** Medewerkers zien alleen weken die de eigenaar heeft vastgesteld. Een concept blijft geheim.
+
 ## Meer lezen
 
-- [Het project starten](docs/starten.md): de commando's, de demo-accounts, de testadressen, buiten de openingstijden testen, streepjescodes testen, wat je doet als het opzoeken van adressen niet werkt, en hoe je "wachtwoord vergeten" test
+- [Het project starten](docs/starten.md): de commando's, de demo-accounts, het rooster testen, de testadressen, buiten de openingstijden testen, streepjescodes testen, wat je doet als het opzoeken van adressen niet werkt, en hoe je "wachtwoord vergeten" test
 - [Datamodel](docs/datamodel.md): de tabellen en hoe ze met elkaar verbonden zijn
 
 ## Verantwoording

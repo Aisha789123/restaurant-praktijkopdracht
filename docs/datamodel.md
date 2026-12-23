@@ -1,6 +1,6 @@
 # Datamodel
 
-Dit zijn de tabellen van Bakkie Pasta na stap 4.
+Dit zijn de tabellen van Bakkie Pasta na stap 5.
 
 ```mermaid
 erDiagram
@@ -14,6 +14,9 @@ erDiagram
     DISHES ||--o{ DISH_INGREDIENT : "recept"
     INGREDIENTS ||--o{ DISH_INGREDIENT : "zit in"
     USERS |o--o{ ORDERS : "annuleert (cancelled_by_id)"
+    USERS ||--o{ AVAILABILITIES : "kan of kan niet"
+    USERS ||--o{ FIXED_DAYS_OFF : "vaste nooit-dag"
+    USERS ||--o{ SHIFTS : "werkt (dienst)"
 
     USERS {
         bigint id PK
@@ -122,6 +125,44 @@ erDiagram
         boolean is_open "true = open, false = dicht, leeg = niet gekozen"
         timestamps created_at_updated_at
     }
+
+    AVAILABILITIES {
+        bigint id PK
+        bigint user_id FK "medewerker"
+        string date "bv. 2026-12-24"
+        boolean available "true = kan, false = kan niet"
+        timestamps created_at_updated_at
+    }
+
+    FIXED_DAYS_OFF {
+        bigint id PK
+        bigint user_id FK "medewerker"
+        integer weekday "1 = maandag ... 7 = zondag"
+        string reason "verplicht, minstens 5 tekens"
+        timestamps created_at_updated_at
+    }
+
+    SHIFTS {
+        bigint id PK
+        bigint user_id FK "medewerker"
+        string date "bv. 2026-12-24"
+        timestamps created_at_updated_at
+    }
+
+    ROSTER_WEEKS {
+        bigint id PK
+        string week_start UK "maandag van de week"
+        timestamp published_at "leeg = concept"
+        timestamps created_at_updated_at
+    }
+
+    ROSTER_DAYS {
+        bigint id PK
+        string date UK "bv. 2026-12-24"
+        integer couriers_needed "met de hand, leeg = berekening"
+        integer cooks_needed "met de hand, leeg = berekening"
+        timestamps created_at_updated_at
+    }
 ```
 
 ## Uitleg in gewone taal
@@ -153,7 +194,7 @@ Iedereen die kan inloggen staat in deze tabel. De kolom `role` bepaalt wat ieman
 Eén rij per bestelling.
 
 - **Eén klant heeft veel bestellingen, en een bestelling hoort bij één klant** (`user_id`). Verwijdert een klant zijn account, dan wordt `user_id` leeg, maar de bestelling blijft bestaan. Daarom staat de naam ook als kopie in `customer_name`.
-- **Wie deed wat.** Een bestelling verwijst ook drie keer naar een medewerker: wie begon met koken (`cook_id`), wie hem op klaar zette (`ready_by_id`) en wie hem bezorgde (`courier_id`). Bij elke stap staat ook de tijd. `created_at` is de besteltijd. Dit hebben we nodig voor het rooster in stap 5.
+- **Wie deed wat.** Een bestelling verwijst ook drie keer naar een medewerker: wie begon met koken (`cook_id`), wie hem op klaar zette (`ready_by_id`) en wie hem bezorgde (`courier_id`). Bij elke stap staat ook de tijd. `created_at` is de besteltijd. Dit gebruikt het rooster van stap 5.
 - **De status** gaat altijd in deze volgorde, één stap tegelijk:
 
   | Status         | Wie zet hem zo?                | Tijd                  |
@@ -209,5 +250,17 @@ Nog een paar regels:
 - **Is `closes_at` vroeger dan `opens_at`**, bijvoorbeeld 16:00 tot 01:00, dan sluit de zaak de volgende nacht.
 - **Elke datum en elke weekdag komt maar één keer voor** (`UK` in het diagram).
 - **Feestdagen worden opgehaald bij Nager.Date.** Bij opnieuw ophalen wordt alleen `name` bijgewerkt. `is_open` is de keuze van de eigenaar en blijft altijd staan.
+
+### Het rooster: availabilities, fixed_days_off, shifts, roster_weeks en roster_days
+Deze tabellen horen bij stap 5. Alleen de klasse `Roster` rekent ermee.
+
+- **availabilities (beschikbaarheid):** per medewerker per dag één regel met `available`: kan (true) of kan niet (false). Staat er geen regel, dan telt dat als "kan niet". Elke combinatie van medewerker en datum komt maar één keer voor.
+- **fixed_days_off (vaste nooit-dagen):** een medewerker kan op een weekdag nooit, bijvoorbeeld elke zondag (`weekday` = 7). De reden is verplicht. Elke weekdag komt per medewerker maar één keer voor. Een nooit-dag wint altijd van "kan".
+- **shifts (diensten):** medewerker X werkt op datum Y. Of het een bezorger of kok is, volgt uit `users.role`. Iemand staat maar één keer per dag op het rooster.
+- **roster_weeks (weken):** per week (de maandag) of het rooster is vastgesteld. Is `published_at` leeg of staat de week er niet in, dan is het een concept en zien de medewerkers niets.
+- **roster_days (aantal per dag):** alleen als de eigenaar het aantal nodig met de hand heeft aangepast. Een leeg vak betekent: gebruik de berekening. Op een dichte dag is er altijd 0 nodig, wat hier ook staat.
+- **Wordt een medewerker verwijderd**, dan gaan zijn beschikbaarheid, nooit-dagen en diensten mee.
+
+Voor de berekening en het voorstel gebruikt het rooster ook de tabel orders: het aantal bezorgde bestellingen per dag (`status` en `created_at`), en de tijden per medewerker (`courier_id` met `picked_up_at` en `delivered_at`, `cook_id` met `kitchen_started_at` en `ready_at`).
 
 De tabellen van Laravel zelf (zoals `sessions`, `cache`, `jobs` en `password_reset_tokens`) staan niet in het diagram, omdat ze niet over het restaurant gaan.

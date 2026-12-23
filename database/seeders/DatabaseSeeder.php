@@ -177,5 +177,8 @@ class DatabaseSeeder extends Seeder
                 }
             }
         }
+
+        // Stap 5: extra medewerkers, beschikbaarheid en oude bestellingen voor het rooster
+        $this->call(RosterSeeder::class);
     }
 }

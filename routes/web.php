@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourierController;
@@ -7,10 +8,12 @@ use App\Http\Controllers\Eigenaar\DishController;
 use App\Http\Controllers\Eigenaar\OpeningHoursController;
 use App\Http\Controllers\Eigenaar\OrderManagementController;
 use App\Http\Controllers\Eigenaar\RecipeController;
+use App\Http\Controllers\Eigenaar\RosterController;
 use App\Http\Controllers\Eigenaar\StaffController;
 use App\Http\Controllers\Eigenaar\StockController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MyRosterController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -108,6 +111,25 @@ Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/openingstijden')-
     // Feestdagen
     Route::patch('/feestdagen/{holiday}', [OpeningHoursController::class, 'setHoliday'])->name('holidays.set');
     Route::post('/feestdagen/ophalen', [OpeningHoursController::class, 'refreshHolidays'])->name('holidays.refresh');
+});
+
+// Rooster: alleen voor de eigenaar
+Route::middleware(['auth', 'role:eigenaar'])->prefix('eigenaar/rooster')->name('eigenaar.rooster.')->group(function () {
+    Route::get('/', [RosterController::class, 'index'])->name('index');
+    Route::post('/voorstel', [RosterController::class, 'propose'])->name('propose');
+    Route::post('/vaststellen', [RosterController::class, 'publish'])->name('publish');
+    Route::put('/dagen/{date}', [RosterController::class, 'updateNeed'])->where('date', '\d{4}-\d{2}-\d{2}')->name('need');
+    Route::post('/diensten', [RosterController::class, 'addShift'])->name('shifts.store');
+    Route::delete('/diensten/{shift}', [RosterController::class, 'removeShift'])->name('shifts.destroy');
+});
+
+// Beschikbaarheid en eigen rooster: voor keuken en bezorgers
+Route::middleware(['auth', 'role:keuken,bezorger'])->prefix('rooster')->name('rooster.')->group(function () {
+    Route::get('/beschikbaarheid', [AvailabilityController::class, 'index'])->name('beschikbaarheid');
+    Route::put('/beschikbaarheid', [AvailabilityController::class, 'update'])->name('beschikbaarheid.update');
+    Route::post('/nooit-dagen', [AvailabilityController::class, 'storeDayOff'])->name('nooit.store');
+    Route::delete('/nooit-dagen/{fixedDayOff}', [AvailabilityController::class, 'destroyDayOff'])->name('nooit.destroy');
+    Route::get('/mijn-rooster', [MyRosterController::class, 'index'])->name('mijn');
 });
 
 // Keuken: alleen voor de keuken

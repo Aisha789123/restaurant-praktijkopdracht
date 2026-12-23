@@ -37,6 +37,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Per dag: kan deze medewerker werken?
+     */
+    public function availabilities(): HasMany
+    {
+        return $this->hasMany(Availability::class);
+    }
+
+    /**
+     * De vaste nooit-dagen van deze medewerker.
+     */
+    public function fixedDaysOff(): HasMany
+    {
+        return $this->hasMany(FixedDayOff::class);
+    }
+
+    /**
+     * De diensten van deze medewerker.
+     */
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(Shift::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
