@@ -1,9 +1,8 @@
 <x-site-layout title="Voorraad">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-4xl mx-auto px-4 py-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-                <a href="{{ route('eigenaar.dashboard') }}" class="font-bold underline">← Eigenaarsscherm</a>
-                <h1 class="mt-2 text-4xl sm:text-6xl font-black uppercase leading-none">Voorraad</h1>
+                <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Voorraad</h1>
             </div>
             <a href="{{ route('eigenaar.voorraad.create') }}" class="self-start sm:self-auto rounded-full bg-green-700 text-white font-black px-5 py-3 hover:bg-green-600">
                 + Nieuw ingrediënt
@@ -11,7 +10,7 @@
         </div>
     </section>
 
-    <main class="max-w-4xl mx-auto px-4 py-10 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6">
         @if (session('status'))
             <p class="rounded-xl border-4 border-green-700 bg-green-100 px-4 py-3 font-bold">{{ session('status') }}</p>
         @endif

@@ -1,11 +1,11 @@
 <x-site-layout title="Mijn rooster">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-4xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Mijn rooster</h1>
         </div>
     </section>
 
-    <main class="max-w-4xl mx-auto px-4 py-10 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6">
         @if ($shifts->isEmpty())
             <p class="text-xl font-bold">Je hebt nog geen diensten. Het rooster staat hier zodra de eigenaar het heeft vastgesteld.</p>
         @else

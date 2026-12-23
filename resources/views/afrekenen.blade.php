@@ -1,12 +1,12 @@
 <x-site-layout title="Afrekenen">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <a href="{{ route('cart.index') }}" class="font-bold underline">← Terug naar winkelmand</a>
             <h1 class="mt-2 text-4xl sm:text-6xl font-black uppercase leading-none">Afrekenen</h1>
         </div>
     </section>
 
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6 [&>*]:max-w-3xl">
         <!-- Open of dicht -->
         <x-opening-status :status="$opening" />
 

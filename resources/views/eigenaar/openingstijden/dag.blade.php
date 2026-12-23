@@ -1,12 +1,12 @@
 <x-site-layout title="Dag aanpassen">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-2xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <a href="{{ route('eigenaar.openingstijden.index') }}" class="font-bold underline">← Terug naar openingstijden</a>
             <h1 class="mt-2 text-4xl sm:text-5xl font-black uppercase leading-none">Dag aanpassen</h1>
         </div>
     </section>
 
-    <main class="max-w-2xl mx-auto px-4 py-10">
+    <main class="max-w-6xl mx-auto px-4 py-10 [&>*]:max-w-2xl">
         <form method="POST" action="{{ route('eigenaar.openingstijden.days.update', $specialDay) }}" class="bg-white border-4 border-black rounded-2xl p-6 space-y-5">
             @csrf
             @method('PUT')

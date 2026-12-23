@@ -6,7 +6,6 @@
 
     <section class="bg-yellow-400 border-b-8 border-black">
         <div class="max-w-6xl mx-auto px-4 py-8 space-y-4">
-            <a href="{{ route('eigenaar.dashboard') }}" class="font-bold underline">← Eigenaarsscherm</a>
             <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Rooster</h1>
 
             <!-- Kies een week -->

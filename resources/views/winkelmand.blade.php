@@ -1,12 +1,11 @@
 <x-site-layout title="Winkelmand">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-3xl mx-auto px-4 py-8">
-            <a href="{{ route('menu') }}" class="font-bold underline">← Verder kijken op het menu</a>
-            <h1 class="mt-2 text-4xl sm:text-6xl font-black uppercase leading-none">Winkelmand</h1>
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Winkelmand</h1>
         </div>
     </section>
 
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6 [&>*]:max-w-3xl">
         <!-- Open of dicht. De winkelmand werkt altijd, ook als we dicht zijn. -->
         <x-opening-status />
 

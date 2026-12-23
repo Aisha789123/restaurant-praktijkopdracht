@@ -1,14 +1,14 @@
 {{-- Vanzelf verversen elke 15 seconden, tot de bestelling bezorgd is --}}
 <x-site-layout title="Bestelling #{{ $order->id }}" :refresh="in_array($order->status, ['bezorgd', 'geannuleerd']) ? null : 15">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <a href="{{ route('orders.index') }}" class="font-bold underline">← Mijn bestellingen</a>
             <h1 class="mt-2 text-4xl sm:text-6xl font-black uppercase leading-none">Bestelling #{{ $order->id }}</h1>
             <p class="mt-2 font-semibold">Besteld om {{ $order->localTime('created_at') }}</p>
         </div>
     </section>
 
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6 [&>*]:max-w-3xl">
         @if (session('status'))
             <p class="rounded-xl border-4 border-green-700 bg-green-100 px-4 py-3 font-bold">{{ session('status') }}</p>
         @endif

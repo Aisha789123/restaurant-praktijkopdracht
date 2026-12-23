@@ -1,11 +1,11 @@
 <x-site-layout title="Mijn beschikbaarheid">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-4xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Mijn beschikbaarheid</h1>
         </div>
     </section>
 
-    <main class="max-w-4xl mx-auto px-4 py-10 space-y-10">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-10">
         @if (session('status'))
             <p class="rounded-xl border-4 border-green-700 bg-green-100 px-4 py-3 font-bold">{{ session('status') }}</p>
         @endif

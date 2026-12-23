@@ -1,12 +1,12 @@
 <x-site-layout title="Nieuw ingrediënt">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-2xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <a href="{{ route('eigenaar.voorraad.index') }}" class="font-bold underline">← Terug naar voorraad</a>
             <h1 class="mt-2 text-4xl sm:text-5xl font-black uppercase leading-none">Nieuw ingrediënt</h1>
         </div>
     </section>
 
-    <main class="max-w-2xl mx-auto px-4 py-10 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-6 [&>*]:max-w-2xl">
         <!-- Stap 1: streepjescode typen of scannen. De server zoekt het product op. -->
         <form id="zoek-form" method="GET" action="{{ route('eigenaar.voorraad.create') }}" class="bg-white border-4 border-black rounded-2xl p-6 space-y-4">
             <h2 class="text-2xl font-black uppercase">Streepjescode</h2>

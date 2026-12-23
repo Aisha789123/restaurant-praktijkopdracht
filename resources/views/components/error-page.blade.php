@@ -3,13 +3,13 @@
 
 <x-site-layout :title="$title">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-3xl mx-auto px-4 py-10">
+        <div class="max-w-6xl mx-auto px-4 py-10">
             <p class="text-6xl sm:text-8xl font-black leading-none">{{ $code }}</p>
             <h1 class="mt-2 text-3xl sm:text-5xl font-black uppercase leading-none">{{ $title }}</h1>
         </div>
     </section>
 
-    <main class="max-w-3xl mx-auto px-4 py-10">
+    <main class="max-w-6xl mx-auto px-4 py-10 [&>*]:max-w-3xl">
         <div class="bg-white border-4 border-black rounded-2xl p-6 space-y-5">
             <p class="text-xl font-bold">{{ $message }}</p>
 

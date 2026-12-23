@@ -3,8 +3,7 @@
     <section class="bg-yellow-400 border-b-8 border-black">
         <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-                <a href="{{ route('eigenaar.dashboard') }}" class="font-bold underline">← Eigenaarsscherm</a>
-                <h1 class="mt-2 text-4xl sm:text-6xl font-black uppercase leading-none">Gerechten</h1>
+                <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Gerechten</h1>
             </div>
             <a href="{{ route('eigenaar.gerechten.create') }}" class="self-start sm:self-auto rounded-full bg-green-700 text-white font-black px-5 py-3 hover:bg-green-600">
                 + Nieuw gerecht

@@ -1,11 +1,11 @@
 <x-site-layout title="Mijn bestellingen">
     <section class="bg-yellow-400 border-b-8 border-black">
-        <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto px-4 py-8">
             <h1 class="text-4xl sm:text-6xl font-black uppercase leading-none">Mijn bestellingen</h1>
         </div>
     </section>
 
-    <main class="max-w-3xl mx-auto px-4 py-10 space-y-4">
+    <main class="max-w-6xl mx-auto px-4 py-10 space-y-4 [&>*]:max-w-3xl">
         @if ($orders->isEmpty())
             <div class="bg-white border-4 border-black rounded-2xl p-6 text-center">
                 <p class="text-2xl font-black uppercase">Nog geen bestellingen</p>

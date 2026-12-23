@@ -8,7 +8,9 @@
 
     <main class="max-w-6xl mx-auto px-4 py-10 space-y-6">
         <!-- Opvallende waarschuwing: feestdagen in de komende 30 dagen zonder keuze zijn dicht -->
-        @php($withoutChoice = \App\Services\OpeningHours::holidaysWithoutChoice(30))
+        @php
+            $withoutChoice = \App\Services\OpeningHours::holidaysWithoutChoice(30);
+        @endphp
         @if ($withoutChoice->isNotEmpty())
             <div role="alert" class="rounded-2xl border-4 border-red-700 bg-red-100 p-5 space-y-2">
                 <p class="text-xl font-black uppercase text-red-800">Let op: kies open of dicht</p>
@@ -23,6 +25,15 @@
                 </a>
             </div>
         @endif
+
+        @php
+            // Kleine getallen op de kaarten
+            $openOrders = \App\Models\Order::whereIn('status', \App\Models\Order::OPEN_STATUSES)->count();
+            $outCount = \App\Models\Ingredient::where('stock', '<=', 0)->count();
+            $lowCount = \App\Models\Ingredient::where('stock', '>', 0)->whereColumn('stock', '<=', 'low_stock_threshold')->count();
+            $nextMonday = \App\Services\Roster::weekStart()->addWeek();
+            $nextWeekPublished = \App\Models\RosterWeek::where('week_start', $nextMonday->format('Y-m-d'))->whereNotNull('published_at')->exists();
+        @endphp
 
         <!-- Grote knoppen: onder elkaar op mobiel, naast elkaar op een groter scherm -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -40,14 +51,24 @@
             </a>
             <a href="{{ route('eigenaar.voorraad.index') }}" class="block rounded-2xl border-4 border-black bg-yellow-400 p-6 hover:bg-yellow-300">
                 <span class="block text-3xl font-black uppercase">Voorraad</span>
+                <!-- Rood als er iets helemaal op is -->
+                <span class="inline-block mt-2 rounded-full px-3 py-1 text-sm font-black {{ $outCount > 0 ? 'bg-red-700 text-white' : 'bg-black text-yellow-400' }}">
+                    {{ $outCount + $lowCount }} op of bijna op
+                </span>
                 <span class="block mt-1 font-semibold">Ingrediënten, leveringen en streepjescodes</span>
             </a>
             <a href="{{ route('eigenaar.bestellingen.index') }}" class="block rounded-2xl border-4 border-black bg-white p-6 hover:bg-yellow-300">
                 <span class="block text-3xl font-black uppercase">Bestellingen</span>
+                <span class="inline-block mt-2 rounded-full bg-black text-yellow-400 px-3 py-1 text-sm font-black">
+                    {{ $openOrders }} open
+                </span>
                 <span class="block mt-1 font-semibold">Open bestellingen bekijken en annuleren</span>
             </a>
             <a href="{{ route('eigenaar.rooster.index') }}" class="block rounded-2xl border-4 border-black bg-green-700 text-white p-6 hover:bg-green-600">
                 <span class="block text-3xl font-black uppercase">Rooster</span>
+                <span class="inline-block mt-2 rounded-full px-3 py-1 text-sm font-black {{ $nextWeekPublished ? 'bg-white text-black' : 'bg-yellow-400 text-black' }}">
+                    Volgende week: {{ $nextWeekPublished ? 'vastgesteld' : 'concept' }}
+                </span>
                 <span class="block mt-1 font-semibold">Wie werkt wanneer in de keuken en op de fiets</span>
             </a>
         </div>
