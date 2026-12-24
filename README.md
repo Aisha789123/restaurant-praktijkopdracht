@@ -205,7 +205,7 @@ Met de knop **Maak voorstel** plant de site de hele week in:
 
 ### Hoe blijft het eerlijk?
 
-Niemand krijgt meer dan **4 diensten per week** (dit getal staat ook in dat instellingenbestand). De site gaat de week door van maandag tot zondag. Zit de snelste bezorger op 4 diensten, dan is de volgende aan de beurt. Zo werken de snelste mensen niet elke dag, en krijgt iedereen die kan ook diensten.
+Niemand krijgt meer dan **4 diensten per week** (dit getal staat ook in dat instellingenbestand). De site gaat de week door van maandag tot zondag. Zit de snelste bezorger op 4 diensten, dan is de volgende aan de beurt. Zo werken de snelste mensen niet elke dag, en krijgen ook de andere mensen die kunnen een kans.
 
 Het voorstel houdt zich altijd aan het maximum. De eigenaar mag met de hand wel iemand toevoegen die er al op zit, want de eigenaar beslist. Dan ziet hij wel een duidelijke oranje waarschuwing, bijvoorbeeld **"Ali: 5 van max 4 diensten"**. In de keuzelijst bij Toevoegen staat zo iemand gewoon, maar met **"(max bereikt)"** erachter. En staan er op een dag meer mensen dan nodig, dan staat bij die dag bijvoorbeeld **"1 bezorger meer dan nodig"**.
 
@@ -295,7 +295,7 @@ Op het scherm ziet de eigenaar ook per persoon op welke dagen hij kan, zijn vast
 ## Verantwoording
 
 - De basis voor het inloggen is **Laravel Breeze**.
-- Ik heb **AI als hulpmiddel** gebruikt, voor uitleg en bij het schrijven van code. Ik heb het project stap voor stap opgebouwd, de keuzes gemaakt, alles zelf getest in de browser en gecontroleerd, en ik kan elk onderdeel uitleggen.
+- Ik heb **AI als hulpmiddel** gebruikt, voor uitleg en bij het schrijven van code. Ik heb het project stap voor stap opgebouwd, de keuzes gemaakt en alles zelf getest in de browser en gecontroleerd.
 - De **foto's van de gerechten zijn met AI gemaakt**. Het zijn geen foto's van een bestaand restaurant.
 - Adressen komen van de **PDOK Locatieserver** (open data van de overheid). Fietsafstanden komen van **OSRM met het fietsprofiel**, gemaakt met kaartdata van **OpenStreetMap**.
 - Feestdagen komen van **Nager.Date**.
